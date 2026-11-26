@@ -280,6 +280,52 @@ button.li.pay .mth{font-weight:600}
 .li.void .vd,.vd{color:#f0a58f;text-decoration:none}
 .btn.wide{width:100%}
 .btn.danger{border-color:#7a3a2a;color:#f0a58f}
+.micfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:15;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d4524a,#8e2a23);border:2px solid #e8c77d;color:#fff;font-size:32px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 6px rgba(232,199,125,.12)}
+.micfab:active{transform:scale(.94)}
+.sheet.open ~ .micfab{display:none}
+.micmini{margin-left:auto;width:52px;height:48px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#d4524a,#8e2a23);border:1.5px solid #e8c77d;font-size:22px}
+.vbox{text-align:center}
+.vmic{position:relative;width:150px;height:150px;margin:10px auto 6px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#d4524a,#8e2a23);border:3px solid #e8c77d;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.vmic .vico{font-size:58px;position:relative;z-index:2}
+.vmic .vring{position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(232,199,125,.7);opacity:0}
+.vmic.on .vring{animation:vring 1.6s ease-out infinite}
+.vmic.on .vring.r2{animation-delay:.8s}
+.vmic.on{background:radial-gradient(circle at 35% 30%,#e0645b,#a8322a)}
+@keyframes vring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.vwave{display:flex;justify-content:center;gap:5px;height:34px;align-items:center;margin:6px 0;opacity:.25}
+.vwave i{display:block;width:6px;height:8px;border-radius:3px;background:var(--gold2)}
+.vwave.on{opacity:1}
+.vwave.on i{animation:vwave .9s ease-in-out infinite}
+.vwave.on i:nth-child(2){animation-delay:.1s}.vwave.on i:nth-child(3){animation-delay:.2s}.vwave.on i:nth-child(4){animation-delay:.3s}
+.vwave.on i:nth-child(5){animation-delay:.2s}.vwave.on i:nth-child(6){animation-delay:.1s}
+@keyframes vwave{0%,100%{height:8px}50%{height:32px}}
+.vlive{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--gold2);min-height:34px;margin:4px 0 10px}
+.vtype{display:flex;gap:8px}.vtype .field{flex:1;font-size:17px}.vtype .btn{flex:0 0 auto;min-width:0}
+.vheard{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--gold2);margin:0 0 6px}
+.vneed{color:#f0a58f;text-transform:none;letter-spacing:0}
+.vchips{display:flex;flex-wrap:wrap;gap:8px}
+.vchips button{padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--line);font-family:var(--serif);font-size:19px;font-weight:700}
+.vchips button small{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.vchips button.on{border-color:var(--gold);color:var(--gold2);background:#2e2416;box-shadow:0 0 0 3px rgba(232,199,125,.15)}
+.vchips button.new{font-family:var(--sans);font-size:15px}
+.vitems{display:flex;flex-direction:column;gap:8px}
+.vit{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.vq{display:flex;align-items:center;gap:6px}.vq button{width:40px;height:40px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:20px}
+.vq b{min-width:26px;text-align:center;font-size:22px;color:var(--gold2)}
+.vn b{font-family:var(--serif);font-size:21px}.vn small{display:block;color:var(--muted);font-size:12px}
+.valts{margin-top:5px;font-size:12px;color:var(--muted)}
+.valts button{margin:3px 4px 0 0;padding:5px 9px;border-radius:999px;border:1px solid #5c4527;background:#2a1f14;color:var(--gold2);font-size:13px}
+.vx{width:38px;height:38px;border-radius:10px;border:1px solid #7a3a2a;color:#f0a58f;font-size:16px}
+.vunk{color:#f0a58f;font-size:14px;margin:8px 0 0}
+.vres{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vres button{padding:9px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.vres button small{color:var(--muted)}
+.vbtns{position:sticky;bottom:-20px;display:flex;gap:8px;margin:14px -20px -20px;padding:12px 20px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(36,27,20,.92),var(--panel) 30%);border-top:1px solid var(--line);z-index:3}
+.vbtns .btn{min-width:0}.vbtns .vcx{flex:0 0 52px}.vbtns #vAgain{flex:1}.vbtns .vok{flex:1.6}
+@media (max-width:720px){ .vchips{gap:6px} .vchips button{padding:9px 11px;font-size:16px} .vbtns{bottom:-16px;margin:12px -16px -16px;padding:10px 16px max(12px,env(safe-area-inset-bottom))} .vmic{width:130px;height:130px} }
+.btn.vok{background:linear-gradient(180deg,#3a9a3f,#2c7a31);border-color:#4cb552;color:#fff;font-size:19px}
+.btn.vok:disabled{opacity:.45}
 .err{color:#f0a58f;font-size:14px;margin-top:8px;min-height:18px}
 
 @media (max-width:1250px){ .sub{display:none} }
@@ -335,6 +381,7 @@ button.li.pay .mth{font-weight:600}
   <div class="sheethead">
     <button class="back" id="btnBack" aria-label="Zurück">←</button>
     <div class="guest"><b id="gName">–</b><span id="gMeta"></span></div>
+    <button class="micmini" id="btnMicTab" aria-label="Spracheingabe">🎤</button>
   </div>
   <div class="split">
     <div class="picker">
@@ -359,6 +406,7 @@ button.li.pay .mth{font-weight:600}
   </div>
 </section>
 
+<button class="micfab" id="btnMic" aria-label="Spracheingabe">🎤</button>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="okfx" id="okfx" aria-live="polite"><div class="okcard">
   <div class="okwrap"><div class="okburst" id="okBurst"></div><svg class="okcircle" viewBox="0 0 120 120"><circle class="okring" cx="60" cy="60" r="52"/><path class="okcheck" d="M36 62 l16 16 l32 -34"/></svg></div>
@@ -1177,6 +1225,249 @@ function itemDialog(m,cat){
     if(!n||!(p>=0)){ $("#ie").textContent="Bitte Name und Preis eingeben."; return; }
     dispatch({t:"menuSet",item:{id:m.id,cat:c,name:n,price:p,desc:$("#id").value.trim()}}); menuDialog(c); };
 }
+
+/* =========================================================
+   Spracheingabe: „Tisch 1, Ralf, ein Jever“
+   1) zuhören (Browser-Spracherkennung, mehrere Hör-Varianten)
+   2) verstehen (Platz, Gast, Getränke – fehlertolerant)
+   3) nachfragen („Richtig verstanden?“) – erst dann buchen
+   ========================================================= */
+const VFOLD = s => String(s||"").toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss")
+  .normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const VNUM = {ein:1,eine:1,einen:1,einem:1,eins:1,ne:1,nen:1,n:1,zwei:2,zwo:2,drei:3,vier:4,funf:5,fuenf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwolf:12};
+const VFILL = new Set(["fur","noch","bitte","und","mal","nochmal","dazu","plus","an","am","auf","zum","zur","der","die","das","den","dem","des","von","mit","gast","fuer","hier","da","so","jetzt","nochn","nen","ja","also","ah","ahm","ehm","au","bei","beim"]);
+const VAREAS = [
+  ["ph",["podest hinten","hinteres podest","hintere podest","podest hinter","podest hinterm"]],
+  ["pv",["podest vorne","vorderes podest","vordere podest","podest vorn"]],
+  ["sh",["saule hinten","seule hinten","hintere saule","saeule hinten","soule hinten"]],
+  ["sv",["saule vorne","seule vorne","vordere saule","saeule vorne","saule vorn","soule vorne"]],
+  ["t1",["tisch 1","tisch eins","tisch ein"]],
+  ["t2",["tisch 2","tisch zwei","tisch zwo"]],
+  ["fe",["fenster","am fenster"]],
+  ["xt",["x tra","xtra","extra"]],
+  ["ba",["an der bar","bar","theke","tresen"]],
+];
+function vLev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function vTokSim(a,b){
+  if(a===b) return 1;
+  if(a.length>=3 && b.startsWith(a)) return 0.9;
+  if(b.length>=3 && a.startsWith(b)) return 0.85;
+  return 1-vLev(a,b)/Math.max(a.length,b.length);
+}
+const vGeneric = t => /^\d$/.test(t) || t==="l" || t==="cl";
+function vItemTokens(m){ if(!m._vt){ const f=VFOLD(m.name); m._vt=f.split(" ").filter(t=>t&&!vGeneric(t)); m._vj=f.replace(/ /g,""); } return m; }
+function vScore(words,m){
+  vItemTokens(m); const T=m._vt; if(!T.length||!words.length) return 0;
+  const covS=words.reduce((s,w)=>s+Math.max(...T.map(t=>vTokSim(w,t))),0)/words.length;
+  const covI=T.filter(t=>words.some(w=>vTokSim(w,t)>=0.75)).length/T.length;
+  let sc=0.85*covS+0.15*covI;
+  const j=words.join(""); if(j.length>=4) sc=Math.max(sc,(1-vLev(j,m._vj)/Math.max(j.length,m._vj.length))*0.95);
+  return sc;
+}
+const V_THR=0.66;
+function vBest(words,menu,stats){
+  const c=menu.map(m=>({m,s:vScore(words,m)})).filter(x=>x.s>=V_THR)
+    .sort((a,b)=>(b.s-a.s)||((stats[b.m.id]||0)-(stats[a.m.id]||0)));
+  if(!c.length) return null;
+  // gleich gute Treffer → am meisten verkaufter zuerst
+  const top=c[0].s, near=c.filter(x=>x.s>=top-0.1).sort((a,b)=>((stats[b.m.id]||0)-(stats[a.m.id]||0))||(b.s-a.s));
+  const alts=c.filter(x=>x.s>=top-0.15&&x.m.id!==near[0].m.id).slice(0,4).map(x=>x.m.id);
+  return {id:near[0].m.id, score:near[0].s, alts};
+}
+// Wörter greedy in Getränke zerlegen („cuba libre kölsch“ → 2 Getränke)
+function vSplit(words,menu,stats){
+  const out=[], unknown=[]; let i=0;
+  while(i<words.length){
+    let hit=null, len=0;
+    for(let L=Math.min(5,words.length-i);L>=1;L--){ const b=vBest(words.slice(i,i+L),menu,stats); if(b){ hit=b; len=L; break; } }
+    if(hit){ out.push({...hit, heard:words.slice(i,i+len).join(" ")}); i+=len; }
+    else { if(unknown.length && unknown[unknown.length-1].end===i) { unknown[unknown.length-1].w+=" "+words[i]; unknown[unknown.length-1].end=i+1; } else unknown.push({w:words[i],end:i+1}); i++; }
+  }
+  return {items:out, unknown:unknown.map(u=>u.w)};
+}
+/** Text → {area, name, tabId, items:[{id,qty,alts,heard}], unknown, score} */
+function parseOrder(text, ctx){
+  const menu=ctx.menu, stats=ctx.stats||{}, tabs=ctx.tabs||[];
+  let f=" "+VFOLD(text)+" ";
+  f=f.replace(/tisch\s*(\d)/g,"tisch $1");
+  // Zahlwörter → Ziffern (nicht in „tisch eins“ – das erledigt die Platz-Erkennung)
+  let area=null;
+  for(const [id,al] of VAREAS){ for(const a of al){ const re=new RegExp(" "+a+" "); if(re.test(f)){ area=id; f=f.replace(re," "); break; } } if(area) break; }
+  if(!area && / podest /.test(f)) f=f.replace(/ podest /," ");          // „Podest“ ohne hinten/vorne → nachfragen
+  const toks=f.trim().split(" ").filter(Boolean).map(t=>VNUM[t]!==undefined?String(VNUM[t]):t);
+  const isQty=t=>/^\d+$/.test(t) && +t>0 && +t<=12;
+  // Name: Wörter vor der ersten Menge / dem ersten Getränk
+  let i=0; const nameT=[];
+  while(i<toks.length){
+    const t=toks[i];
+    if(isQty(t)) break;
+    if(VFILL.has(t)){ i++; continue; }
+    const strong=menu.some(m=>{ vItemTokens(m); return t.length>=3 && m._vt.some(x=>vTokSim(t,x)>=0.86); });
+    if(strong) break;
+    nameT.push(t); i++;
+  }
+  // Mengen-Abschnitte
+  const segs=[]; let cur=null;
+  for(;i<toks.length;i++){
+    const t=toks[i];
+    if(isQty(t) && !(cur && cur.words.length && /^\d+$/.test(t) && menu.some(m=>vItemTokens(m)._vt.includes(t) && vScore(cur.words.concat(t),m)>vScore(cur.words,m)))){ if(cur) segs.push(cur); cur={q:+t,words:[]}; continue; }
+    if(t==="und"){ if(cur) segs.push(cur); cur=null; continue; }
+    if(VFILL.has(t)) continue;
+    if(!cur) cur={q:1,words:[]};
+    cur.words.push(t);
+  }
+  if(cur) segs.push(cur);
+  const items=[], unknown=[];
+  segs.forEach(sg=>{ if(!sg.words.length) return; const r=vSplit(sg.words,menu,stats);
+    r.items.forEach((it,k)=>items.push({...it, qty:k===0?sg.q:1})); unknown.push(...r.unknown); });
+  // gleiche Getränke zusammenfassen
+  const merged=[]; items.forEach(it=>{ const e=merged.find(x=>x.id===it.id); if(e) e.qty+=it.qty; else merged.push({id:it.id,qty:it.qty,alts:it.alts,heard:it.heard,score:it.score}); });
+  // Gast suchen
+  const name=nameT.join(" ");
+  let tabId=null;
+  if(name){
+    const cand=tabs.map(t=>({t,s:vTokSim(name,VFOLD(t.name))})).filter(x=>x.s>=0.8 && (!area||x.t.area===area))
+      .sort((a,b)=>(b.s-a.s)||(b.t.opened-a.t.opened));
+    if(cand.length){ tabId=cand[0].t.id; if(!area) area=cand[0].t.area; }
+  } else if(area){
+    const here=tabs.filter(t=>t.area===area); if(here.length===1) tabId=here[0].id;
+  }
+  const score=merged.reduce((s,x)=>s+x.score,0)+(area?0.5:0)+(tabId?0.5:0)-unknown.length*0.6;
+  return {area, name:name.replace(/\b\w/g,c=>c.toUpperCase()), tabId, items:merged.map(({score,...r})=>r), unknown, score, heard:text};
+}
+function parseBest(alts,ctx){
+  return alts.map(a=>parseOrder(a,ctx)).sort((a,b)=>b.score-a.score)[0];
+}
+
+/* ---------- Zuhören ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let vRec=null, vCtxTab=null;
+function voiceDialog(ctxTab){
+  vCtxTab=ctxTab||null;
+  const t=vCtxTab&&V.tabs.find(x=>x.id===vCtxTab);
+  modal(`<div class="vbox"><h2>${t?`Für ${esc(t.name)} sprechen`:"Sprich die Bestellung"}</h2>
+    <p class="hint">${t?"z. B. „zwei Jever und ein Jägermeister“":"z. B. „Tisch 1, Ralf, ein Jever“ · „Bar, Rudi, zwei Cuba Libre“"}</p>
+    <button class="vmic" id="vMic" aria-label="Zuhören"><span class="vring"></span><span class="vring r2"></span><span class="vico">🎤</span></button>
+    <div class="vwave" id="vWave">${"<i></i>".repeat(7)}</div>
+    <div class="vlive" id="vLive">${SR?"Tippen und sprechen":"Tippe unten ins Feld und nutze das 🎤 der Tastatur"}</div>
+    <div class="vtype"><input class="field" id="vText" placeholder="… oder hier diktieren / tippen" autocomplete="off" autocapitalize="off">
+      <button class="btn pri" id="vGo">Verstehen</button></div>
+    <div class="err" id="vErr"></div>
+    <div class="row"><button class="btn" id="cx">Abbrechen</button></div></div>`);
+  $("#cx").onclick=()=>{ vStop(); closeModal(); };
+  $("#vGo").onclick=()=>{ const v=$("#vText").value.trim(); if(v){ vStop(); vUnderstand([v]); } };
+  $("#vText").onkeydown=e=>{ if(e.key==="Enter") $("#vGo").click(); };
+  $("#vMic").onclick=()=>{ if(vRec) vStop(); else vListen(); };
+  if(SR) vListen(); else focusLater("#vText",80);
+}
+function vStop(){ if(vRec){ try{ vRec.abort(); }catch(e){} vRec=null; } const m=$("#vMic"); if(m) m.classList.remove("on"); const w=$("#vWave"); if(w) w.classList.remove("on"); }
+function vListen(){
+  if(!SR) return;
+  let alts=null, gotAny=false;
+  try{
+    vRec=new SR(); vRec.lang="de-DE"; vRec.interimResults=true; vRec.maxAlternatives=5; vRec.continuous=false;
+  }catch(e){ return vFallback("Spracherkennung startet nicht."); }
+  vRec.onstart=()=>{ buzz(15); $("#vMic").classList.add("on"); $("#vWave").classList.add("on"); $("#vLive").textContent="Ich höre zu …"; $("#vErr").textContent=""; };
+  vRec.onresult=e=>{
+    gotAny=true; let interim="";
+    for(let k=e.resultIndex;k<e.results.length;k++){ const r=e.results[k];
+      if(r.isFinal){ alts=Array.from(r).map(a=>a.transcript).filter(Boolean); }
+      else interim+=r[0].transcript; }
+    const lv=$("#vLive"); if(lv) lv.textContent= alts?`„${alts[0]}“`:(interim?`„${interim}“`:"Ich höre zu …");
+  };
+  vRec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture") vFallback("Das Mikrofon ist hier gesperrt.");
+    else if(e.error==="no-speech") { const lv=$("#vLive"); if(lv) lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; }
+    else if(e.error==="network") vFallback("Spracherkennung braucht Internet.");
+  };
+  vRec.onend=()=>{ const had=alts; vStop(); if(had&&had.length) vUnderstand(had); else if(!gotAny){ const lv=$("#vLive"); if(lv&&lv.textContent==="Ich höre zu …") lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; } };
+  try{ vRec.start(); }catch(e){ vFallback("Spracherkennung startet nicht."); }
+}
+function vFallback(msg){
+  vStop();
+  const e=$("#vErr"); if(e) e.innerHTML=`${esc(msg)} Tippe ins Feld und nutze das <b>🎤 auf der Tastatur</b> – dann „Verstehen“.`;
+  const lv=$("#vLive"); if(lv) lv.textContent="Diktieren über die Tastatur";
+  focusLater("#vText",60);
+}
+function vUnderstand(alts){
+  const p=parseBest(alts,{menu:V.menu,stats:V.stats,tabs:V.tabs});
+  // im geöffneten Deckel: ohne Platz/Name gilt dieser Deckel
+  if(vCtxTab && !p.area && !p.name){ const t=V.tabs.find(x=>x.id===vCtxTab); if(t){ p.tabId=t.id; p.area=t.area; } }
+  voiceConfirm(p);
+}
+
+/* ---------- Nachfragen: „Richtig verstanden?“ ---------- */
+function voiceConfirm(p){
+  const st={area:p.area, tabId:p.tabId, newName:p.tabId?"":(p.name||""), items:p.items.map(x=>({...x})), unknown:p.unknown, heard:p.heard, adding:false};
+  const draw=()=>{
+    const tabsHere=st.area?V.tabs.filter(t=>t.area===st.area).sort((a,b)=>a.opened-b.opened):[];
+    if(st.tabId && !V.tabs.some(t=>t.id===st.tabId && t.area===st.area)) st.tabId=null;
+    const useNew=!st.tabId;
+    const total=st.items.reduce((s,x)=>s+(prod(x.id)||{price:0}).price*x.qty,0);
+    const ready=st.area && st.items.length && (st.tabId || st.newName.trim() || true);
+    modal(`<div class="vconf"><h2>Richtig verstanden?</h2>
+      <p class="vheard">„${esc(st.heard)}“</p>
+      <span class="lbl">Platz ${st.area?"":'<b class="vneed">← bitte wählen</b>'}</span>
+      <div class="vchips">${AREAS.map(a=>`<button data-va="${a.id}" class="${a.id===st.area?"on":""}">${a.name}</button>`).join("")}</div>
+      ${st.area?`<span class="lbl">Gast</span>
+      <div class="vchips">${tabsHere.map(t=>`<button data-vt="${t.id}" class="${t.id===st.tabId?"on":""}">${esc(t.name)} <small>${eur(tabTotal(t))}</small></button>`).join("")}
+        <button data-vnew="1" class="${useNew?"on new":"new"}">＋ Neuer Gast</button></div>
+      ${useNew?`<input class="field" id="vName" value="${esc(st.newName)}" placeholder="Name (leer = Gast …)" autocomplete="off" style="margin-top:8px">`:""}`:""}
+      <span class="lbl">Getränke</span>
+      <div class="vitems">${st.items.map((x,k)=>{ const m=prod(x.id)||{name:x.id,price:0}; return `<div class="vit">
+          <div class="vq"><button data-vm="${k}">−</button><b class="num">${x.qty}</b><button data-vp="${k}">+</button></div>
+          <div class="vn"><b>${esc(m.name)}</b><small>${eur(m.price)}${x.heard&&VFOLD(x.heard)!==VFOLD(m.name)?` · gehört: „${esc(x.heard)}“`:""}</small>
+            ${(x.alts||[]).length?`<div class="valts">oder: ${x.alts.map(a=>{const am=prod(a);return am?`<button data-vs="${k}" data-id="${a}">${esc(am.name)}</button>`:""}).join("")}</div>`:""}</div>
+          <button class="vx" data-vx="${k}" aria-label="entfernen">✕</button></div>`; }).join("") || `<p class="hint">Kein Getränk erkannt.</p>`}</div>
+      ${st.unknown.length?`<p class="vunk">❓ Nicht erkannt: ${st.unknown.map(u=>`„${esc(u)}“`).join(", ")}</p>`:""}
+      ${st.adding?`<input class="field" id="vSearch" placeholder="Getränk suchen …" autocomplete="off" style="margin-top:8px"><div class="vres" id="vRes"></div>`
+        :`<button class="link" id="vAdd">+ Getränk hinzufügen</button>`}
+      <div class="bigtotal"><span>${st.items.reduce((s,x)=>s+x.qty,0)} Getränk(e)</span><b class="num">${eur(total)}</b></div>
+      <div class="err" id="vcErr"></div>
+      <div class="vbtns"><button class="btn vcx" id="cx" aria-label="Abbrechen">✕</button><button class="btn" id="vAgain">🎤 Nochmal</button><button class="btn vok" id="vBook" ${ready?"":"disabled"}>✓ Buchen</button></div></div>`);
+    $$("[data-va]").forEach(b=>b.onclick=()=>{ st.area=b.dataset.va; st.tabId=null; const h=V.tabs.filter(t=>t.area===st.area); if(h.length===1&&!st.newName) st.tabId=h[0].id; draw(); });
+    $$("[data-vt]").forEach(b=>b.onclick=()=>{ st.tabId=b.dataset.vt; draw(); });
+    $$("[data-vnew]").forEach(b=>b.onclick=()=>{ st.tabId=null; draw(); focusLater("#vName",40); });
+    if($("#vName")) $("#vName").oninput=e=>st.newName=e.target.value;
+    $$("[data-vm]").forEach(b=>b.onclick=()=>{ const x=st.items[+b.dataset.vm]; x.qty--; if(x.qty<=0) st.items.splice(+b.dataset.vm,1); draw(); });
+    $$("[data-vp]").forEach(b=>b.onclick=()=>{ st.items[+b.dataset.vp].qty++; draw(); });
+    $$("[data-vx]").forEach(b=>b.onclick=()=>{ st.items.splice(+b.dataset.vx,1); draw(); });
+    $$("[data-vs]").forEach(b=>b.onclick=()=>{ const x=st.items[+b.dataset.vs], old=x.id; x.id=b.dataset.id; x.alts=[old,...(x.alts||[]).filter(a=>a!==x.id)]; draw(); });
+    if($("#vAdd")) $("#vAdd").onclick=()=>{ st.adding=true; draw(); focusLater("#vSearch",40); };
+    if($("#vSearch")){ const show=()=>{ const q=VFOLD($("#vSearch").value); const hits=q?V.menu.filter(m=>VFOLD(m.name+" "+m.cat).includes(q)).slice(0,8):[];
+        $("#vRes").innerHTML=hits.map(m=>`<button data-vadd="${m.id}">${esc(m.name)} <small>${eur(m.price)}</small></button>`).join("");
+        $$("[data-vadd]").forEach(b=>b.onclick=()=>{ const e=st.items.find(x=>x.id===b.dataset.vadd); if(e) e.qty++; else st.items.push({id:b.dataset.vadd,qty:1,alts:[]}); st.adding=false; draw(); }); };
+      $("#vSearch").oninput=show; }
+    $("#vAgain").onclick=()=>voiceDialog(vCtxTab);
+    $("#cx").onclick=()=>closeModal();
+    $("#vBook").onclick=()=>{
+      if(!st.area){ $("#vcErr").textContent="Bitte den Platz wählen."; return; }
+      if(!st.items.length){ $("#vcErr").textContent="Bitte mindestens ein Getränk."; return; }
+      voiceBook(st);
+    };
+  };
+  draw();
+}
+function voiceBook(st){
+  let tabId=st.tabId, name;
+  if(!tabId){
+    name=(st.newName||"").trim();
+    if(!name){ let i=1; while(V.tabs.some(t=>t.area===st.area&&t.name===`Gast ${i}`)) i++; name=`Gast ${i}`; }
+    tabId=uid(); dispatch({t:"open",tab:tabId,area:st.area,name});
+  } else name=V.tabs.find(t=>t.id===tabId).name;
+  st.items.forEach(x=>{ const m=prod(x.id); if(m) dispatch({t:"add",tab:tabId,item:x.id,d:x.qty,name:m.name,price:m.price,cat:m.cat||""}); });
+  closeModal();
+  const n=st.items.reduce((s,x)=>s+x.qty,0);
+  const list=st.items.map(x=>`${x.qty}× ${(prod(x.id)||{name:x.id}).name}`).join(", ");
+  showFx(name,`${areaName(st.area)} · +${n} · ${list}`,"",()=>{
+    if(cur===tabId) renderTab();
+    else if(cur){ /* anderer Deckel offen: dort bleiben */ }
+    else { pulseTab=tabId; renderFloor(); setTimeout(()=>{ pulseTab=null; },1700); }
+  });
+}
+$("#btnMic").onclick=()=>voiceDialog(null);
+$("#btnMicTab").onclick=()=>voiceDialog(cur);
 
 /* =========================================================
    Start
