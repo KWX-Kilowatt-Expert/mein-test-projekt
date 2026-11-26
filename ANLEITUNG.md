@@ -48,6 +48,7 @@ Alle Mitarbeiter öffnen denselben Link auf Tablet oder Handy und melden sich mi
 | Was | Wie |
 |---|---|
 | **🎤 Sprechen** | Roter Mikrofon-Knopf unten rechts (oder 🎤 oben im Deckel). Sagen: **„Tisch 1, Ralf, ein Jever“**, „Bar, Rudi, zwei Cuba Libre und ein Kölsch“, „Rudi noch zwei Augustiner“ – im geöffneten Deckel reicht „zwei Jever“. Danach kommt **„Richtig verstanden?“**: Platz, Gast und Getränke prüfen (Alternativen wie *Jever Fun / Jever Groß* mit einem Tipp), dann **✓ Buchen**. Ist das Mikrofon im Browser gesperrt: ins Feld tippen und das **🎤 der Tastatur** zum Diktieren nutzen. |
+| **🎤 Deckel & Lernen** | Sprache schaut zuerst auf den **Deckel des Gastes**: „bei Rudi noch ein Bier“ = sein Bier vom Deckel, „noch eins“ / „nochmal dasselbe“ = sein letztes Getränk. Sammelbegriffe (Bier, Wein, Kurzer, Schnaps, Cocktail, Gin …) werden verstanden. Namen werden auch nach Klang gefunden (Rudy → Rudi). Korrekturen merkt sich die App im Blatt **„Gelernt“** – dort kann man Falsches auch löschen. |
 | Neuer Gast | Beim Platz auf **＋** tippen, Namen eingeben (oder leer lassen → „Gast 1“). Pro Platz gehen beliebig viele Deckel, z. B. mehrere Runden an Tisch 1. |
 | Getränk buchen | Antippen = ein Strich. Oben steht **„Nochmal dasselbe“**, darunter die **Meistverkauften** (lernt von selbst). Vertippt? → **Rückgängig** oder **−**. |
 | Zigarre / Sonderpreis | **＋ Freier Artikel** → fest in die Karte aufnehmen (Kategorie „Zigarren“) oder nur einmalig. |

@@ -96,6 +96,16 @@ r=api({pin:"0000",ops:[op({t:"debtNew",pid:"DS",name:"Otto",amount:20}),op({t:"d
 assert.strictEqual(r.state.debts.find(x=>x.id==="DS").status,"bezahlt");
 r=api({pin:"0000",ops:[op({t:"payVoid",pay:"PD"})]});
 const ds=r.state.debts.find(x=>x.id==="DS"); assert.strictEqual(ds.status,"offen"); assert.strictEqual(ds.paid,0);
+// Sprache: zuletzt gebuchtes Getränk + Gelerntes bleiben gespeichert
+r=api({pin:"0000",ops:[op({t:"open",tab:"TL",area:"ba",name:"Rudi"}),op({t:"add",tab:"TL",item:"cuba-libre",d:1,name:"Cuba Libre",price:8.5}),
+  op({t:"add",tab:"TL",item:"fruh-kolsch",d:2,name:"Früh Kölsch",price:2.8}),
+  op({t:"learn",word:"lumumba",item:"coffee-baileys"}),op({t:"learn",word:"lumumba",item:"coffee-baileys"}),op({t:"learn",word:"jeber",item:"jever-pils"})]});
+assert.strictEqual(r.state.tabs.find(x=>x.id==="TL").last,"fruh-kolsch");
+assert.ok(sheets.Gelernt.data.some(x=>x[0]==="lumumba"&&x[1]==="coffee-baileys"&&x[3]===2), "Blatt Gelernt");
+const fl=api({pin:"0000",since:-1,ops:[]}).state;
+assert.strictEqual(fl.tabs.find(x=>x.id==="TL").last,"fruh-kolsch", "letztes Getränk aus Tabelle");
+assert.strictEqual(fl.learn.lumumba["coffee-baileys"],2, "Gelerntes aus Tabelle");
+assert.strictEqual(fl.learn.jeber["jever-pils"],1);
 // Einrichten: Einstellungen + Wochen-Trigger
 ctx.einrichten();
 assert.ok(sheets.Einstellungen.data.some(r=>r[0]==="Bericht an" && r[1]==="chef@example.com"));

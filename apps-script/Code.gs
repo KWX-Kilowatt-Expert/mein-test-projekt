@@ -79,7 +79,7 @@ function menuSeed(){
   var out=[]; MENU_CATS.forEach(function(c){ c[1].forEach(function(i){ out.push({id:slug(i[0]),cat:c[0],name:i[0],price:i[1],desc:i[2]}); }); });
   return out;
 }
-function emptyState(){ return {menu:[],tabs:[],debts:[],payments:[],expenses:[],closes:[],stats:{},regulars:[]}; }
+function emptyState(){ return {menu:[],tabs:[],debts:[],payments:[],expenses:[],closes:[],stats:{},regulars:[],learn:{}}; }
 function areaName(id){ for(var i=0;i<AREAS.length;i++) if(AREAS[i].id===id) return AREAS[i].name; return id; }
 function tabTotal(t){ var s=0; for(var id in t.items){ var m=t.meta[id]||{price:0}; s+=m.price*t.items[id]; } return r2(s); }
 function findBy(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
@@ -101,6 +101,7 @@ function applyOp(s, op){
       if(!t) return;
       var q=(t.items[op.item]||0)+op.d; if(q<0) return;
       if(op.d>0 && !t.meta[op.item]) t.meta[op.item]={name:op.name, price:Number(op.price)||0, cat:op.cat||""};
+      if(op.d>0) t.last=op.item;
       if(q===0){ delete t.items[op.item]; delete t.meta[op.item]; } else t.items[op.item]=q;
       bumpStat(s,op.item,op.d); return;
     case "rename": if(t && op.name){ t.name=op.name; addRegular(s,op.name); } return;
@@ -186,6 +187,10 @@ function applyOp(s, op){
       if(ex) s.menu[s.menu.indexOf(ex)]=clean; else s.menu.push(clean); return;
     case "menuDel": s.menu=s.menu.filter(function(x){ return x.id!==op.item; }); return;
     case "resetStats": s.stats={}; return;
+    case "learn":                                     // Sprache: Wort → Getränk merken
+      if(!op.word || !op.item) return;
+      s.learn=s.learn||{}; var lw=String(op.word).toLowerCase().trim(); if(!lw) return;
+      s.learn[lw]=s.learn[lw]||{}; s.learn[lw][op.item]=(s.learn[lw][op.item]||0)+1; return;
     case "close":
       s.closes=s.closes||[]; if(findBy(s.closes,op.pid)) return;
       var rep=op.report||{}; rep.id=op.pid; rep.at=op.at; rep.staff=op.staff||""; s.closes.push(rep); return;
@@ -234,7 +239,8 @@ function cigarSplit(lines,menu){
 
 var TZ = "Europe/Berlin";
 var DEF = {
-  "Deckel":       ["ID","Platz","Name","Geöffnet","Bedienung","Summe","Positionen","_items","_meta","_opened"],
+  "Deckel":       ["ID","Platz","Name","Geöffnet","Bedienung","Summe","Positionen","_items","_meta","_opened","_last"],
+  "Gelernt":      ["Gehört","Artikel-ID","Artikel","Anzahl"],
   "Zahlungen":    ["ID","Tag","Uhrzeit","Name","Platz","Zahlart","Betrag","Art","Positionen","Bedienung","_at","_lines","Trinkgeld","Zigarren","Status","_ref"],
   "Schulden":     ["ID","Name","Betrag","Bezahlt","Offen","Status","Angeschrieben","Notiz","Positionen","Bedienung","_created","_lines","_closed"],
   "Auslagen":     ["ID","Tag","Uhrzeit","Wofür","Betrag","Bedienung","_at"],
@@ -400,7 +406,7 @@ function load_(){
   if(!s.menu.length){ s.menu=menuSeed(); dirty.Karte=true; }
 
   s.tabs=rows_("Deckel").map(function(r){
-    return {id:String(r[0]), area:areaId_(r[1]), name:String(r[2]), staff:String(r[4]||""), items:json_(r[7],{}), meta:json_(r[8],{}), opened:Number(r[9])||Date.now()};
+    return {id:String(r[0]), area:areaId_(r[1]), name:String(r[2]), staff:String(r[4]||""), items:json_(r[7],{}), meta:json_(r[8],{}), opened:Number(r[9])||Date.now(), last:String(r[10]||"")};
   });
   s.payments=rows_("Zahlungen").map(function(r){
     var art=String(r[7]);
@@ -418,6 +424,7 @@ function load_(){
   var cl=rows_("Abschlüsse"); s.closes=cl.slice(-20).map(function(r){ var o=json_(r[20],{}); o.id=String(r[0]); return o; });
   rows_("Statistik").forEach(function(r){ if(r[0]) s.stats[String(r[0])]=Number(r[1])||0; });
   s.regulars=rows_("Stammgäste").map(function(r){ return String(r[0]); }).filter(String);
+  rows_("Gelernt").forEach(function(r){ var w=String(r[0]).toLowerCase().trim(), id=String(r[1]).trim(); if(!w||!id) return; s.learn[w]=s.learn[w]||{}; s.learn[w][id]=Number(r[3])||1; });
 
   var snap=serialize_(s);
   Object.keys(dirty).forEach(function(k){ snap[k]=null; });
@@ -431,7 +438,7 @@ function serialize_(s){
   var o={};
   o.Deckel=s.tabs.map(function(t){
     var lines=Object.keys(t.items).map(function(id){ return {qty:t.items[id], name:(t.meta[id]||{name:id}).name}; });
-    return [t.id, areaName(t.area), t.name, fmt_(t.opened,"dd.MM. HH:mm"), t.staff, tabTotal(t), linesText_(lines), JSON.stringify(t.items), JSON.stringify(t.meta), t.opened];
+    return [t.id, areaName(t.area), t.name, fmt_(t.opened,"dd.MM. HH:mm"), t.staff, tabTotal(t), linesText_(lines), JSON.stringify(t.items), JSON.stringify(t.meta), t.opened, t.last||""];
   });
   o.Schulden=s.debts.map(function(d){
     return [d.id, d.name, d.amount, d.paid, r2(d.amount-d.paid), d.status, d.created?fmt_(d.created,"dd.MM.yyyy HH:mm"):"", d.note,
@@ -440,12 +447,14 @@ function serialize_(s){
   o.Karte=s.menu.map(function(m){ return [m.id, m.cat, m.name, m.price, m.desc]; });
   o.Statistik=Object.keys(s.stats).sort(function(a,b){ return s.stats[b]-s.stats[a]; }).map(function(k){ return [k, s.stats[k]]; });
   o["Stammgäste"]=s.regulars.map(function(n){ return [n]; });
+  o.Gelernt=[]; Object.keys(s.learn||{}).sort().forEach(function(w){ Object.keys(s.learn[w]).forEach(function(id){
+    var m=findBy(s.menu,id); o.Gelernt.push([w,id,m?m.name:"",s.learn[w][id]]); }); });
   return o;
 }
 
 function save_(s,snap){
   var cur=serialize_(s);
-  ["Deckel","Schulden","Karte","Statistik","Stammgäste"].forEach(function(k){
+  ["Deckel","Schulden","Karte","Statistik","Stammgäste","Gelernt"].forEach(function(k){
     if(snap[k]===null || JSON.stringify(cur[k])!==JSON.stringify(snap[k])) rewrite_(k,cur[k]);
   });
   var payRow=function(p){

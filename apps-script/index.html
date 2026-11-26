@@ -348,6 +348,10 @@ button.li.pay .mth{font-weight:600}
 .okfx.face .okcheck{display:none}
 .okfx.face .okcircle{position:relative;z-index:2}
 .adface{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #e8c77d;margin:4px auto 8px;display:block;animation:okpop .5s cubic-bezier(.2,1.4,.4,1)}
+.vsim{margin:4px 0 2px;font-size:14px;color:var(--muted)}
+.vsim button{margin:4px 6px 0 0;padding:9px 12px;border-radius:12px;border:1.5px dashed var(--gold);background:#2e2416;color:var(--gold2);font-family:var(--serif);font-size:17px;font-weight:700}
+.vhas{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.vn small .vsrc{color:var(--gold2);font-weight:700;font-family:var(--sans);font-size:12px;display:inline}
 .err{color:#f0a58f;font-size:14px;margin-top:8px;min-height:18px}
 
 @media (max-width:1250px){ .sub{display:none} }
@@ -1305,52 +1309,123 @@ function vScore(words,m){
   return sc;
 }
 const V_THR=0.66;
-function vBest(words,menu,stats){
-  const c=menu.map(m=>({m,s:vScore(words,m)})).filter(x=>x.s>=V_THR)
+// Sammelbegriffe → Kategorien (Teilwörter im Kategorienamen)
+const VGEN=[
+  [["bier","biere","bierchen","pils","helles","halbe","weizen","weissbier","weizenbier","blondes","dunkles"],["bier"]],
+  [["kolsch","kolsche"],["bier"]],
+  [["wein","weine","weinschorle","schorle","rotwein","weisswein","rose"],["wein"]],
+  [["cocktail","cocktails"],["cocktail","dinner","sour","mocktail"]],
+  [["kurzer","kurze","kurzen","schnaps","schnapps","shot","shots","pinnchen","stamperl"],["shoot","shot","bittersu","tequila","spirituos"]],
+  [["whisky","whiskey","whiskys","scotch"],["whisky"]],
+  [["gin","gintonic","longdrink","longdrinks"],["gin","longdrink","drinks"]],
+  [["zigarre","zigarren","zigarillo","zigarette"],["zigarr"]],
+  [["limo","softdrink","alkoholfrei","saft"],["alkoholfrei"]],
+];
+const VREPEAT=new Set(["dasselbe","dasgleiche","gleiche","gleichen","selbe","selben","runde","immer","wieimmer","eins","einen","nochmal","nochmals","wiederholen"]);
+function vCollective(key){ const k=key.replace(/ /g,""); for(const [w,c] of VGEN) if(w.includes(k)) return c; return null; }
+
+/* Kölner Phonetik: Namen nach Klang vergleichen (Rudi = Rudy = Ruddi) */
+function koeln(w){
+  w=VFOLD(w).replace(/[^a-z]/g,""); if(!w) return "";
+  let out="";
+  for(let i=0;i<w.length;i++){ const c=w[i], p=w[i-1]||"", n=w[i+1]||""; let d="";
+    if("aeijouy".includes(c)) d="0"; else if(c==="h") d=""; else if(c==="b") d="1"; else if(c==="p") d=(n==="h")?"3":"1";
+    else if(c==="d"||c==="t") d="csz".includes(n)?"8":"2"; else if("fvw".includes(c)) d="3"; else if("gkq".includes(c)) d="4";
+    else if(c==="c"){ d=i===0?("ahkloqrux".includes(n)?"4":"8"):("sz".includes(p)?"8":("ahkoqux".includes(n)?"4":"8")); }
+    else if(c==="x") d="ckq".includes(p)?"8":"48"; else if(c==="l") d="5"; else if(c==="m"||c==="n") d="6"; else if(c==="r") d="7"; else if(c==="s"||c==="z") d="8";
+    out+=d; }
+  let r=""; for(let i=0;i<out.length;i++) if(out[i]!==out[i-1]) r+=out[i];
+  return r[0]+r.slice(1).replace(/0/g,"");
+}
+function vNameSim(a,b){
+  a=VFOLD(a); b=VFOLD(b); if(!a||!b) return 0;
+  const first=b.split(" ")[0];
+  let s=Math.max(vTokSim(a,b), vTokSim(a,first)*0.95);
+  const ka=koeln(a); if(ka&&ka.length>1){ if(ka===koeln(b)) s=Math.max(s,0.9); else if(ka===koeln(first)) s=Math.max(s,0.88); }
+  return s;
+}
+const vMostSold=(ids,stats)=>ids.slice().sort((a,b)=>(stats[b]||0)-(stats[a]||0));
+// Lieblingsgetränk vom Deckel: zuletzt gebucht, sonst meiste Menge
+function vTabPick(tab,ids){
+  const on=ids.filter(id=>tab.items[id]>0); if(!on.length) return null;
+  if(tab.last && on.includes(tab.last)) return tab.last;
+  return on.sort((a,b)=>tab.items[b]-tab.items[a])[0];
+}
+function vLearned(key,ctx){
+  const L=ctx.learn&&ctx.learn[key]; if(!L) return null;
+  return Object.entries(L).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).find(id=>ctx.menu.some(m=>m.id===id))||null;
+}
+function vBest(words,ctx){
+  const {menu,stats,tab}=ctx, key=words.join(" ");
+  const coll=vCollective(key);
+  // Karte (fehlertolerant) – Getränke auf dem Deckel bekommen einen Bonus
+  const c=menu.map(m=>({m,s:vScore(words,m)+(tab&&tab.items[m.id]?0.12:0)})).filter(x=>x.s>=V_THR)
     .sort((a,b)=>(b.s-a.s)||((stats[b.m.id]||0)-(stats[a.m.id]||0)));
-  if(!c.length) return null;
-  // gleich gute Treffer → am meisten verkaufter zuerst
-  const top=c[0].s, near=c.filter(x=>x.s>=top-0.1).sort((a,b)=>((stats[b.m.id]||0)-(stats[a.m.id]||0))||(b.s-a.s));
-  const alts=c.filter(x=>x.s>=top-0.15&&x.m.id!==near[0].m.id).slice(0,4).map(x=>x.m.id);
-  return {id:near[0].m.id, score:near[0].s, alts};
+  // 1) Gelernt (nicht bei Sammelbegriffen – da hat der Deckel Vorrang)
+  if(!coll){ const l=vLearned(key,ctx); if(l) return {id:l, score:1, alts:c.map(x=>x.m.id).filter(x=>x!==l).slice(0,4), src:"gelernt"}; }
+  const fuzzy=()=>{ const top=c[0].s, near=c.filter(x=>x.s>=top-0.1).sort((a,b)=>((tab&&tab.items[b.m.id]?1:0)-(tab&&tab.items[a.m.id]?1:0))||((stats[b.m.id]||0)-(stats[a.m.id]||0))||(b.s-a.s));
+    return {id:near[0].m.id, score:Math.min(1,near[0].s), alts:c.filter(x=>x.s>=top-0.15&&x.m.id!==near[0].m.id).slice(0,4).map(x=>x.m.id), src:tab&&tab.items[near[0].m.id]?"deckel":"karte"}; };
+  if(c.length && (!coll || c[0].s>=0.97)) return fuzzy();
+  // 3) Sammelbegriff („Bier“): erst Deckel, dann Gelerntes, dann meistverkauft in der Kategorie
+  if(coll){
+    const k=key.replace(/ /g,"");
+    const cand=menu.filter(m=>{ const cf=VFOLD(m.cat), nf=VFOLD(m.name).replace(/ /g,""); return coll.some(x=>cf.includes(x)) || (k.length>=4&&nf.includes(k)); }).map(m=>m.id);
+    if(cand.length){
+      const fromTab=tab&&vTabPick(tab,cand), learned=vLearned(key,ctx);
+      const pick=fromTab||(learned&&cand.includes(learned)?learned:null)||vMostSold(cand,stats)[0];
+      return {id:pick, score:0.9, alts:vMostSold(cand.filter(x=>x!==pick),stats).slice(0,4), src:fromTab?"deckel":learned===pick?"gelernt":"kategorie"};
+    }
+  }
+  return c.length?fuzzy():null;
 }
 // Wörter greedy in Getränke zerlegen („cuba libre kölsch“ → 2 Getränke)
-function vSplit(words,menu,stats){
+function vSplit(words,ctx){
   const out=[], unknown=[]; let i=0;
   while(i<words.length){
     let hit=null, len=0;
-    for(let L=Math.min(5,words.length-i);L>=1;L--){ const b=vBest(words.slice(i,i+L),menu,stats); if(b){ hit=b; len=L; break; } }
+    for(let L=Math.min(5,words.length-i);L>=1;L--){ const b=vBest(words.slice(i,i+L),ctx); if(b){ hit=b; len=L; break; } }
     if(hit){ out.push({...hit, heard:words.slice(i,i+len).join(" ")}); i+=len; }
     else { if(unknown.length && unknown[unknown.length-1].end===i) { unknown[unknown.length-1].w+=" "+words[i]; unknown[unknown.length-1].end=i+1; } else unknown.push({w:words[i],end:i+1}); i++; }
   }
   return {items:out, unknown:unknown.map(u=>u.w)};
 }
-/** Text → {area, name, tabId, items:[{id,qty,alts,heard}], unknown, score} */
+/** Text → {area, name, tabId, similar, items:[{id,qty,alts,heard,src}], unknown, score} */
 function parseOrder(text, ctx){
   const menu=ctx.menu, stats=ctx.stats||{}, tabs=ctx.tabs||[];
   let f=" "+VFOLD(text)+" ";
-  f=f.replace(/tisch\s*(\d)/g,"tisch $1");
-  // Zahlwörter → Ziffern (nicht in „tisch eins“ – das erledigt die Platz-Erkennung)
+  f=f.replace(/tisch\s*(\d)/g,"tisch $1").replace(/ das gleiche /g," dasgleiche ").replace(/ wie immer /g," wieimmer ").replace(/ gin tonic /g," gintonic ");
   let area=null;
   for(const [id,al] of VAREAS){ for(const a of al){ const re=new RegExp(" "+a+" "); if(re.test(f)){ area=id; f=f.replace(re," "); break; } } if(area) break; }
-  if(!area && / podest /.test(f)) f=f.replace(/ podest /," ");          // „Podest“ ohne hinten/vorne → nachfragen
+  if(!area && / podest /.test(f)) f=f.replace(/ podest /," ");
   const toks=f.trim().split(" ").filter(Boolean).map(t=>VNUM[t]!==undefined?String(VNUM[t]):t);
   const isQty=t=>/^\d+$/.test(t) && +t>0 && +t<=12;
+  const isDrinkWord=t=>vCollective(t)||VREPEAT.has(t)||(ctx.learn&&ctx.learn[t])||menu.some(m=>{ vItemTokens(m); return t.length>=3 && m._vt.some(x=>vTokSim(t,x)>=0.86); });
   // Name: Wörter vor der ersten Menge / dem ersten Getränk
   let i=0; const nameT=[];
   while(i<toks.length){
     const t=toks[i];
     if(isQty(t)) break;
     if(VFILL.has(t)){ i++; continue; }
-    const strong=menu.some(m=>{ vItemTokens(m); return t.length>=3 && m._vt.some(x=>vTokSim(t,x)>=0.86); });
-    if(strong) break;
+    if(isDrinkWord(t)) break;
     nameT.push(t); i++;
   }
+  // Gast finden – nach Schreibweise UND Klang
+  const name=nameT.join(" ");
+  let tabId=null, similar=[];
+  if(name){
+    const cand=tabs.map(t=>({t,s:vNameSim(name,t.name)})).sort((a,b)=>(b.s-a.s)||(b.t.opened-a.t.opened));
+    const ok=cand.filter(x=>x.s>=0.75 && (!area||x.t.area===area));
+    if(ok.length){ tabId=ok[0].t.id; if(!area) area=ok[0].t.area; }
+    else similar=cand.filter(x=>x.s>=0.5).slice(0,3).map(x=>x.t.id);
+  } else if(ctx.ctxTab){ const t=tabs.find(x=>x.id===ctx.ctxTab); if(t && (!area||t.area===area)){ tabId=t.id; area=t.area; } }
+  if(!tabId && !name && area){ const here=tabs.filter(t=>t.area===area); if(here.length===1) tabId=here[0].id; }
+  const tab0=tabId?tabs.find(t=>t.id===tabId):null, tab=tab0?{...tab0,items:tab0.items||{}}:null;
+  const ictx={...ctx, stats, tab};
   // Mengen-Abschnitte
   const segs=[]; let cur=null;
   for(;i<toks.length;i++){
     const t=toks[i];
-    if(isQty(t) && !(cur && cur.words.length && /^\d+$/.test(t) && menu.some(m=>vItemTokens(m)._vt.includes(t) && vScore(cur.words.concat(t),m)>vScore(cur.words,m)))){ if(cur) segs.push(cur); cur={q:+t,words:[]}; continue; }
+    if(isQty(t) && !(cur && cur.words.length && menu.some(m=>vItemTokens(m)._vt.includes(t) && vScore(cur.words.concat(t),m)>vScore(cur.words,m)))){ if(cur) segs.push(cur); cur={q:+t,words:[]}; continue; }
     if(t==="und"){ if(cur) segs.push(cur); cur=null; continue; }
     if(VFILL.has(t)) continue;
     if(!cur) cur={q:1,words:[]};
@@ -1358,22 +1433,19 @@ function parseOrder(text, ctx){
   }
   if(cur) segs.push(cur);
   const items=[], unknown=[];
-  segs.forEach(sg=>{ if(!sg.words.length) return; const r=vSplit(sg.words,menu,stats);
-    r.items.forEach((it,k)=>items.push({...it, qty:k===0?sg.q:1})); unknown.push(...r.unknown); });
-  // gleiche Getränke zusammenfassen
-  const merged=[]; items.forEach(it=>{ const e=merged.find(x=>x.id===it.id); if(e) e.qty+=it.qty; else merged.push({id:it.id,qty:it.qty,alts:it.alts,heard:it.heard,score:it.score}); });
-  // Gast suchen
-  const name=nameT.join(" ");
-  let tabId=null;
-  if(name){
-    const cand=tabs.map(t=>({t,s:vTokSim(name,VFOLD(t.name))})).filter(x=>x.s>=0.8 && (!area||x.t.area===area))
-      .sort((a,b)=>(b.s-a.s)||(b.t.opened-a.t.opened));
-    if(cand.length){ tabId=cand[0].t.id; if(!area) area=cand[0].t.area; }
-  } else if(area){
-    const here=tabs.filter(t=>t.area===area); if(here.length===1) tabId=here[0].id;
-  }
-  const score=merged.reduce((s,x)=>s+x.score,0)+(area?0.5:0)+(tabId?0.5:0)-unknown.length*0.6;
-  return {area, name:name.replace(/\b\w/g,c=>c.toUpperCase()), tabId, items:merged.map(({score,...r})=>r), unknown, score, heard:text};
+  segs.forEach(sg=>{
+    const w=sg.words.filter(x=>!VREPEAT.has(x));
+    if(!w.length){                                   // „noch eins“, „nochmal dasselbe“ → letztes Getränk vom Deckel
+      if(tab){ const id=vTabPick(tab,Object.keys(tab.items)); if(id) items.push({id,qty:sg.q,alts:[],heard:sg.words.join(" ")||"noch eins",score:0.95,src:"deckel"}); }
+      else if(sg.words.length) unknown.push(sg.words.join(" "));
+      return;
+    }
+    const r=vSplit(w,ictx);
+    r.items.forEach((it,k)=>items.push({...it, qty:k===0?sg.q:1})); unknown.push(...r.unknown);
+  });
+  const merged=[]; items.forEach(it=>{ const e=merged.find(x=>x.id===it.id); if(e) e.qty+=it.qty; else merged.push({id:it.id,qty:it.qty,alts:it.alts,heard:it.heard,score:it.score,src:it.src}); });
+  const score=merged.reduce((s,x)=>s+x.score,0)+(area?0.5:0)+(tabId?0.6:0)-unknown.length*0.6;
+  return {area, name:name.replace(/\b\w/g,c=>c.toUpperCase()), tabId, similar, items:merged, unknown, score, heard:text};
 }
 function parseBest(alts,ctx){
   return alts.map(a=>parseOrder(a,ctx)).sort((a,b)=>b.score-a.score)[0];
@@ -1386,7 +1458,7 @@ function voiceDialog(ctxTab){
   vCtxTab=ctxTab||null;
   const t=vCtxTab&&V.tabs.find(x=>x.id===vCtxTab);
   modal(`<div class="vbox"><h2>${t?`Für ${esc(t.name)} sprechen`:"Sprich die Bestellung"}</h2>
-    <p class="hint">${t?"z. B. „zwei Jever und ein Jägermeister“":"z. B. „Tisch 1, Ralf, ein Jever“ · „Bar, Rudi, zwei Cuba Libre“"}</p>
+    <p class="hint">${t?"z. B. „zwei Jever“ · „noch eins“ · „nochmal dasselbe“":"z. B. „Tisch 1, Ralf, ein Jever“ · „bei Rudi noch ein Bier“"}</p>
     <button class="vmic" id="vMic" aria-label="Zuhören"><span class="vring"></span><span class="vring r2"></span>${av("neutral")?`<img class="vface" id="vFace" src="${av("neutral")}" alt=""><span class="vbadge">🎤</span>`:`<span class="vico">🎤</span>`}</button>
     <div class="vwave" id="vWave">${"<i></i>".repeat(7)}</div>
     <div class="vlive" id="vLive">${SR?"Tippen und sprechen":"Tippe unten ins Feld und nutze das 🎤 der Tastatur"}</div>
@@ -1431,15 +1503,13 @@ function vFallback(msg){
   focusLater("#vText",60);
 }
 function vUnderstand(alts){
-  const p=parseBest(alts,{menu:V.menu,stats:V.stats,tabs:V.tabs});
-  // im geöffneten Deckel: ohne Platz/Name gilt dieser Deckel
-  if(vCtxTab && !p.area && !p.name){ const t=V.tabs.find(x=>x.id===vCtxTab); if(t){ p.tabId=t.id; p.area=t.area; } }
+  const p=parseBest(alts,{menu:V.menu,stats:V.stats,tabs:V.tabs,learn:V.learn||{},ctxTab:vCtxTab});
   voiceConfirm(p);
 }
 
 /* ---------- Nachfragen: „Richtig verstanden?“ ---------- */
 function voiceConfirm(p){
-  const st={area:p.area, tabId:p.tabId, newName:p.tabId?"":(p.name||""), items:p.items.map(x=>({...x})), unknown:p.unknown, heard:p.heard, adding:false};
+  const st={area:p.area, tabId:p.tabId, newName:p.tabId?"":(p.name||""), items:p.items.map(x=>({...x})), unknown:p.unknown.slice(), heard:p.heard, adding:false, similar:p.similar||[]};
   const draw=()=>{
     const tabsHere=st.area?V.tabs.filter(t=>t.area===st.area).sort((a,b)=>a.opened-b.opened):[];
     if(st.tabId && !V.tabs.some(t=>t.id===st.tabId && t.area===st.area)) st.tabId=null;
@@ -1452,14 +1522,16 @@ function voiceConfirm(p){
       <p class="vheard">„${esc(st.heard)}“</p></div></div>
       <span class="lbl">Platz ${st.area?"":'<b class="vneed">← bitte wählen</b>'}</span>
       <div class="vchips">${AREAS.map(a=>`<button data-va="${a.id}" class="${a.id===st.area?"on":""}">${a.name}</button>`).join("")}</div>
+      ${!st.tabId&&st.similar.length?`<div class="vsim">Meintest du: ${st.similar.map(id=>{const t=V.tabs.find(x=>x.id===id);return t?`<button data-vsim="${id}">${esc(t.name)} · ${areaName(t.area)}</button>`:""}).join("")}</div>`:""}
       ${st.area?`<span class="lbl">Gast</span>
       <div class="vchips">${tabsHere.map(t=>`<button data-vt="${t.id}" class="${t.id===st.tabId?"on":""}">${esc(t.name)} <small>${eur(tabTotal(t))}</small></button>`).join("")}
         <button data-vnew="1" class="${useNew?"on new":"new"}">＋ Neuer Gast</button></div>
+      ${st.tabId?(()=>{const t=V.tabs.find(x=>x.id===st.tabId);const it=Object.keys(t.items);return it.length?`<p class="vhas">Hat schon: ${it.map(id=>`${t.items[id]}× ${esc(lineItem(t,id).name)}`).join(", ")}</p>`:"";})():""}
       ${useNew?`<input class="field" id="vName" value="${esc(st.newName)}" placeholder="Name (leer = Gast …)" autocomplete="off" style="margin-top:8px">`:""}`:""}
       <span class="lbl">Getränke</span>
       <div class="vitems">${st.items.map((x,k)=>{ const m=prod(x.id)||{name:x.id,price:0}; return `<div class="vit">
           <div class="vq"><button data-vm="${k}">−</button><b class="num">${x.qty}</b><button data-vp="${k}">+</button></div>
-          <div class="vn"><b>${esc(m.name)}</b><small>${eur(m.price)}${x.heard&&VFOLD(x.heard)!==VFOLD(m.name)?` · gehört: „${esc(x.heard)}“`:""}</small>
+          <div class="vn"><b>${esc(m.name)}</b><small>${eur(m.price)}${x.heard&&VFOLD(x.heard)!==VFOLD(m.name)?` · gehört: „${esc(x.heard)}“`:""}${x.src==="deckel"?' · <b class="vsrc">vom Deckel</b>':x.src==="gelernt"?' · <b class="vsrc">gelernt</b>':""}</small>
             ${(x.alts||[]).length?`<div class="valts">oder: ${x.alts.map(a=>{const am=prod(a);return am?`<button data-vs="${k}" data-id="${a}">${esc(am.name)}</button>`:""}).join("")}</div>`:""}</div>
           <button class="vx" data-vx="${k}" aria-label="entfernen">✕</button></div>`; }).join("") || `<p class="hint">Kein Getränk erkannt.</p>`}</div>
       ${st.unknown.length?`<p class="vunk">❓ Nicht erkannt: ${st.unknown.map(u=>`„${esc(u)}“`).join(", ")}</p>`:""}
@@ -1475,11 +1547,18 @@ function voiceConfirm(p){
     $$("[data-vm]").forEach(b=>b.onclick=()=>{ const x=st.items[+b.dataset.vm]; x.qty--; if(x.qty<=0) st.items.splice(+b.dataset.vm,1); draw(); });
     $$("[data-vp]").forEach(b=>b.onclick=()=>{ st.items[+b.dataset.vp].qty++; draw(); });
     $$("[data-vx]").forEach(b=>b.onclick=()=>{ st.items.splice(+b.dataset.vx,1); draw(); });
-    $$("[data-vs]").forEach(b=>b.onclick=()=>{ const x=st.items[+b.dataset.vs], old=x.id; x.id=b.dataset.id; x.alts=[old,...(x.alts||[]).filter(a=>a!==x.id)]; draw(); });
+    $$("[data-vs]").forEach(b=>b.onclick=()=>{ const x=st.items[+b.dataset.vs], old=x.id; x.id=b.dataset.id; x.alts=[old,...(x.alts||[]).filter(a=>a!==x.id)]; x.fixed=true; draw(); });
+    $$("[data-vsim]").forEach(b=>b.onclick=()=>{ const t=V.tabs.find(x=>x.id===b.dataset.vsim); if(t){ st.area=t.area; st.tabId=t.id; st.similar=[]; } draw(); });
     if($("#vAdd")) $("#vAdd").onclick=()=>{ st.adding=true; draw(); focusLater("#vSearch",40); };
     if($("#vSearch")){ const show=()=>{ const q=VFOLD($("#vSearch").value); const hits=q?V.menu.filter(m=>VFOLD(m.name+" "+m.cat).includes(q)).slice(0,8):[];
         $("#vRes").innerHTML=hits.map(m=>`<button data-vadd="${m.id}">${esc(m.name)} <small>${eur(m.price)}</small></button>`).join("");
-        $$("[data-vadd]").forEach(b=>b.onclick=()=>{ const e=st.items.find(x=>x.id===b.dataset.vadd); if(e) e.qty++; else st.items.push({id:b.dataset.vadd,qty:1,alts:[]}); st.adding=false; draw(); }); };
+        $$("[data-vadd]").forEach(b=>b.onclick=()=>{ const e=st.items.find(x=>x.id===b.dataset.vadd);
+          if(e) e.qty++;
+          else { const it={id:b.dataset.vadd,qty:1,alts:[]};
+            // nicht erkanntes Wort → diesem Getränk zuordnen und merken
+            if(st.unknown.length){ it.heard=st.unknown.shift(); it.fixed=true; }
+            st.items.push(it); }
+          st.adding=false; draw(); }); };
       $("#vSearch").oninput=show; }
     $("#vAgain").onclick=()=>voiceDialog(vCtxTab);
     $("#cx").onclick=()=>closeModal();
@@ -1499,6 +1578,10 @@ function voiceBook(st){
     tabId=uid(); dispatch({t:"open",tab:tabId,area:st.area,name});
   } else name=V.tabs.find(t=>t.id===tabId).name;
   st.items.forEach(x=>{ const m=prod(x.id); if(m) dispatch({t:"add",tab:tabId,item:x.id,d:x.qty,name:m.name,price:m.price,cat:m.cat||""}); });
+  // Lernen: korrigierte oder zugeordnete Wörter merken (für alle Geräte)
+  st.items.forEach(x=>{ const m=prod(x.id); if(!m||!x.heard) return; const w=VFOLD(x.heard);
+    if(!w||/^\d+$/.test(w)||VFOLD(m.name)===w) return;
+    if(x.fixed || (x.src==="karte" && x.score<0.9 && !vCollective(w))) dispatch({t:"learn",word:w,item:x.id}); });
   closeModal();
   const n=st.items.reduce((s,x)=>s+x.qty,0);
   const list=st.items.map(x=>`${x.qty}× ${(prod(x.id)||{name:x.id}).name}`).join(", ");
