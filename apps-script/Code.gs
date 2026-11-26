@@ -267,7 +267,7 @@ function clientConfig(){
     PAY_KEYS_.forEach(function(k){ ensureSetting_(k[0],k[1]); });
     CacheService.getScriptCache().remove("settings");
     var s=settings_();
-    return JSON.stringify({paypal:(s["paypal.me name"]||"").replace(/^.*paypal\.me\//i,"").replace(/[\/\s]+/g,""),
+    return JSON.stringify({paypal:(s["paypal.me name"]||"").replace(/^.*paypal(\.me|\.com\/paypalme)\//i,"").split(/[\/?#\s]/)[0],
       sumupKey:s["sumup affiliate-key"]||"", sumupAppId:s["sumup app-id"]||""});
   }catch(e){ return "{}"; }
 }
