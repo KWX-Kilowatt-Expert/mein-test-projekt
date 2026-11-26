@@ -260,6 +260,18 @@ function doGet(){
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+/** Zahl-Einstellungen für den Browser (aus Blatt „Einstellungen“). */
+var PAY_KEYS_=[["PayPal.me Name",""],["SumUp Affiliate-Key",""],["SumUp App-ID",""]];
+function clientConfig(){
+  try{
+    PAY_KEYS_.forEach(function(k){ ensureSetting_(k[0],k[1]); });
+    CacheService.getScriptCache().remove("settings");
+    var s=settings_();
+    return JSON.stringify({paypal:(s["paypal.me name"]||"").replace(/^.*paypal\.me\//i,"").replace(/[\/\s]+/g,""),
+      sumupKey:s["sumup affiliate-key"]||"", sumupAppId:s["sumup app-id"]||""});
+  }catch(e){ return "{}"; }
+}
+
 /** Dimis Gesichter (Datei „avatare“ im Apps-Script-Projekt). Fehlt sie, zeigt die App das Mikrofon. */
 function avatarJson(){
   try{ var t=HtmlService.createHtmlOutputFromFile("avatare").getContent().trim(); JSON.parse(t); return t; }catch(e){ return "{}"; }
@@ -279,6 +291,7 @@ function einrichten(){
   ensureSetting_("Bericht an", me);
   ensureSetting_("Tagesbericht per Mail", "ja");
   ensureSetting_("Wochenbericht per Mail", "ja");
+  PAY_KEYS_.forEach(function(k){ ensureSetting_(k[0],k[1]); });
   CacheService.getScriptCache().remove("settings");
   var has=ScriptApp.getProjectTriggers().some(function(t){ return t.getHandlerFunction()==="wochenbericht"; });
   if(!has) ScriptApp.newTrigger("wochenbericht").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(12).inTimezone(TZ).create();
