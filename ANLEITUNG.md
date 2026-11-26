@@ -76,6 +76,14 @@ Doppelt gebucht wird dabei nichts.
 
 ---
 
+## Dimi als Mikrofon-Knopf (optional, privat)
+Die Bilder von Dimi liegen **nicht** im öffentlichen Code, sondern in einer eigenen Datei, die nur ihr habt:
+1. Im Apps-Script-Editor **＋ → HTML**, Name genau **`avatare`**.
+2. Den kompletten Inhalt der Datei `avatare.html` (bekommt ihr separat) einfügen, **Strg+S**.
+3. **Neue Version** bereitstellen.
+
+Ohne diese Datei zeigt die App einfach das 🎤.
+
 ## Updates einspielen
 Neuen Code wie in Schritt 2 einfügen, dann **Bereitstellen → Bereitstellungen verwalten → ✏️ → Version: Neue Version → Bereitstellen**.
 Die URL bleibt gleich.

@@ -254,6 +254,11 @@ function doGet(){
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+/** Dimis Gesichter (Datei „avatare“ im Apps-Script-Projekt). Fehlt sie, zeigt die App das Mikrofon. */
+function avatarJson(){
+  try{ var t=HtmlService.createHtmlOutputFromFile("avatare").getContent().trim(); JSON.parse(t); return t; }catch(e){ return "{}"; }
+}
+
 /** Liefert den gemeinsamen Code für den Browser (wird in index.html eingesetzt). */
 function sharedSource(){
   var fns=[r2,slug,menuSeed,emptyState,areaName,tabTotal,findBy,addRegular,bumpStat,applyOp,fmtE,reportText,isCigarCat,cigarSplit];

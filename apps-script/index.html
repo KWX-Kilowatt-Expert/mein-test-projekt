@@ -326,6 +326,28 @@ button.li.pay .mth{font-weight:600}
 @media (max-width:720px){ .vchips{gap:6px} .vchips button{padding:9px 11px;font-size:16px} .vbtns{bottom:-16px;margin:12px -16px -16px;padding:10px 16px max(12px,env(safe-area-inset-bottom))} .vmic{width:130px;height:130px} }
 .btn.vok{background:linear-gradient(180deg,#3a9a3f,#2c7a31);border-color:#4cb552;color:#fff;font-size:19px}
 .btn.vok:disabled{opacity:.45}
+/* Dimi */
+.micfab.hasface,.micmini.hasface{padding:0;overflow:visible;background:#1c140d}
+.micfab.hasface{width:86px;height:86px;border:3px solid #e8c77d;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 6px rgba(232,199,125,.15);animation:dimibreath 4.5s ease-in-out infinite}
+.micfab.hasface img,.micmini.hasface img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.micmini.hasface{width:52px;height:52px;border-radius:50%;border:2px solid #e8c77d}
+.micbadge{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:radial-gradient(circle at 35% 30%,#d4524a,#8e2a23);border:2px solid #e8c77d}
+.micmini .micbadge{width:22px;height:22px;font-size:11px;right:-5px;bottom:-5px}
+.micmini.hasface{position:relative}
+@keyframes dimibreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.vmic .vface{width:100%;height:100%;border-radius:50%;object-fit:cover;position:relative;z-index:2}
+.vmic .vface.pop{animation:okpop .35s cubic-bezier(.2,1.4,.4,1)}
+.vmic .vbadge{position:absolute;right:2px;bottom:2px;z-index:3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle at 35% 30%,#d4524a,#8e2a23);border:2px solid #e8c77d}
+.vmic.on .vface{animation:dimibob .6s ease-in-out infinite}
+@keyframes dimibob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+.vchead{display:flex;gap:12px;align-items:center}.vchead h2{margin:0}
+.vcface{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #e8c77d;flex:none;animation:okpop .4s cubic-bezier(.2,1.4,.4,1)}
+.okfx .okface{display:none}
+.okfx.face .okface{display:block;position:absolute;inset:6px;width:108px;height:108px;border-radius:50%;object-fit:cover;z-index:1;animation:okpop .45s cubic-bezier(.2,1.4,.4,1)}
+.okfx.face .okring{fill:none}
+.okfx.face .okcheck{display:none}
+.okfx.face .okcircle{position:relative;z-index:2}
+.adface{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #e8c77d;margin:4px auto 8px;display:block;animation:okpop .5s cubic-bezier(.2,1.4,.4,1)}
 .err{color:#f0a58f;font-size:14px;margin-top:8px;min-height:18px}
 
 @media (max-width:1250px){ .sub{display:none} }
@@ -409,11 +431,12 @@ button.li.pay .mth{font-weight:600}
 <button class="micfab" id="btnMic" aria-label="Spracheingabe">🎤</button>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="okfx" id="okfx" aria-live="polite"><div class="okcard">
-  <div class="okwrap"><div class="okburst" id="okBurst"></div><svg class="okcircle" viewBox="0 0 120 120"><circle class="okring" cx="60" cy="60" r="52"/><path class="okcheck" d="M36 62 l16 16 l32 -34"/></svg></div>
+  <div class="okwrap"><img class="okface" id="okFace" alt=""><div class="okburst" id="okBurst"></div><svg class="okcircle" viewBox="0 0 120 120"><circle class="okring" cx="60" cy="60" r="52"/><path class="okcheck" d="M36 62 l16 16 l32 -34"/></svg></div>
   <div class="okname" id="okName"></div><div class="okinfo" id="okInfo"></div></div></div>
 <div class="receipt" id="receipt" role="dialog" aria-label="Rechnung"><div class="rpaper" id="rpaper"></div><div class="rclose">Antippen zum Schließen</div></div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Rückgängig</button></div>
 
+<script>var AVATARS=<?!= avatarJson() ?>;</script>
 <script>
 <?!= sharedSource() ?>
 </script>
@@ -639,12 +662,14 @@ function closeTab(){ cur=null; $("#sheet").classList.remove("open"); hideToast()
 $("#btnBack").onclick=closeTab;
 let okBusy=false, fxTimer=null;
 /* Bestätigungs-Animation: variant "" = grün (gebucht), "gold" = bezahlt, "red" = angeschrieben */
-function showFx(name,info,variant,after){
+function showFx(name,info,variant,after,mood){
   $("#okName").textContent=name; $("#okInfo").textContent=info;
+  const face=av(mood||(variant==="gold"?"wink":variant==="red"?"skeptic":"grin"));
+  if(face) $("#okFace").src=face;
   const cols=variant==="gold"?["#e8c77d","#fff3d1","#d0a857"]:variant==="red"?["#ff8b7d","#ffd2cb","#c8443a"]:["#6fd06f","#e8c77d","#b9f0b0"];
   $("#okBurst").innerHTML=Array.from({length:16},(_,i)=>`<i style="--a:${i*22.5}deg;--c:${cols[i%3]};--d:${.28+(i%4)*.03}s"></i>`).join("");
   hideToast(); buzz(variant==="red"?[60,50,60]:[25,40,60]);
-  const fx=$("#okfx"); fx.className="okfx"+(variant?" "+variant:""); void fx.offsetWidth; fx.classList.add("show");
+  const fx=$("#okfx"); fx.className="okfx"+(variant?" "+variant:"")+(face?" face":""); void fx.offsetWidth; fx.classList.add("show");
   let done=false; const finish=()=>{ if(done) return; done=true; clearTimeout(fxTimer); fx.classList.remove("show"); fx.onclick=null; if(after) after(); };
   fx.onclick=finish;                       // Antippen = sofort weiter
   clearTimeout(fxTimer); fxTimer=setTimeout(finish,1150);
@@ -945,7 +970,7 @@ function payDialog(){
       const lastOne = all && V.tabs.length===0;
       const next = lastOne ? ()=>allDoneDialog() : null;
       if(method==="schulden") showFx(debtName.trim(),`${eur(sum)} angeschrieben`,"red",next);
-      else showFx(t.name,`${all?"":"Teil · "}${eur(sum)}${tg>0?` + ${eur(tg)} Trinkgeld 💛`:""} · ${METHODS[method]}`,"gold",next);
+      else showFx(t.name,`${all?"":"Teil · "}${eur(sum)}${tg>0?` + ${eur(tg)} Trinkgeld 💛`:""} · ${METHODS[method]}`,"gold",next,(tg>=5||(sum>0&&tg/sum>=0.15))?"surprised":"wink");
     };
   };
   draw();
@@ -1108,7 +1133,7 @@ function payDetailDialog(p,day){
 
 function allDoneDialog(){
   const d=dayKey(), f=dayFigures(d);
-  modal(`<div class="alldone"><div class="adicon">🥃</div><h2>Alle Deckel kassiert</h2>
+  modal(`<div class="alldone">${av("prost")?`<img class="adface" src="${av("prost")}" alt="">`:`<div class="adicon">🥃</div>`}<h2>Alle Deckel kassiert</h2>
     <p class="hint">Kein offener Deckel mehr im Laden.</p>
     <div class="stats"><div class="stat hl"><small>Heute eingenommen</small><b class="num">${eur(f.total)}</b></div>
       <div class="stat"><small>Davon Zigarren 🚬</small><b class="num">${eur(f.cigar)}</b></div>
@@ -1166,7 +1191,7 @@ function closeDialog(day){
       const pid=uid(); dispatch({t:"close",pid,report}); closeModal();
       const ok=Math.abs(report.diff)<0.005;
       showFx("Feierabend!", ok?"Kasse stimmt auf den Cent ✓":`Differenz ${report.diff>0?"+":""}${eur(report.diff)}`, report.diff<-0.005?"red":"gold",
-        ()=>reportDialog(V.closes.find(x=>x.id===pid)||Object.assign({id:pid,at:Date.now(),staff},report),day));
+        ()=>reportDialog(V.closes.find(x=>x.id===pid)||Object.assign({id:pid,at:Date.now(),staff},report),day), report.diff<-0.005?"skeptic":"prost");
     };
   };
   draw();
@@ -1232,6 +1257,20 @@ function itemDialog(m,cat){
    2) verstehen (Platz, Gast, Getränke – fehlertolerant)
    3) nachfragen („Richtig verstanden?“) – erst dann buchen
    ========================================================= */
+/* ---------- Dimi: Gesichter & Stimmungen ---------- */
+const av = m => (window.AVATARS||{})[m] || "";
+let dimiTimer=null;
+function dimiMood(m,ms){
+  [["#btnMic","btnFace"],["#btnMicTab","btnFaceTab"]].forEach(([b,id])=>{ const img=document.getElementById(id); if(img&&av(m)) img.src=av(m); });
+  clearTimeout(dimiTimer); if(ms) dimiTimer=setTimeout(()=>dimiMood("neutral"),ms);
+}
+function dimiInit(){
+  if(!av("neutral")) return;
+  [["btnMic","btnFace"],["btnMicTab","btnFaceTab"]].forEach(([b,id])=>{ const el=document.getElementById(b); if(!el) return;
+    el.classList.add("hasface"); el.innerHTML=`<img id="${id}" src="${av("neutral")}" alt="Dimi"><span class="micbadge">🎤</span>`; });
+  // ab und zu zwinkert er – oder grinst
+  setInterval(()=>{ if(document.hidden||$("#modal").classList.contains("open")) return; dimiMood(Math.random()<0.7?"wink":"grin",1300); }, 22000);
+}
 const VFOLD = s => String(s||"").toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss")
   .normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 const VNUM = {ein:1,eine:1,einen:1,einem:1,eins:1,ne:1,nen:1,n:1,zwei:2,zwo:2,drei:3,vier:4,funf:5,fuenf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwolf:12};
@@ -1348,7 +1387,7 @@ function voiceDialog(ctxTab){
   const t=vCtxTab&&V.tabs.find(x=>x.id===vCtxTab);
   modal(`<div class="vbox"><h2>${t?`Für ${esc(t.name)} sprechen`:"Sprich die Bestellung"}</h2>
     <p class="hint">${t?"z. B. „zwei Jever und ein Jägermeister“":"z. B. „Tisch 1, Ralf, ein Jever“ · „Bar, Rudi, zwei Cuba Libre“"}</p>
-    <button class="vmic" id="vMic" aria-label="Zuhören"><span class="vring"></span><span class="vring r2"></span><span class="vico">🎤</span></button>
+    <button class="vmic" id="vMic" aria-label="Zuhören"><span class="vring"></span><span class="vring r2"></span>${av("neutral")?`<img class="vface" id="vFace" src="${av("neutral")}" alt=""><span class="vbadge">🎤</span>`:`<span class="vico">🎤</span>`}</button>
     <div class="vwave" id="vWave">${"<i></i>".repeat(7)}</div>
     <div class="vlive" id="vLive">${SR?"Tippen und sprechen":"Tippe unten ins Feld und nutze das 🎤 der Tastatur"}</div>
     <div class="vtype"><input class="field" id="vText" placeholder="… oder hier diktieren / tippen" autocomplete="off" autocapitalize="off">
@@ -1361,6 +1400,7 @@ function voiceDialog(ctxTab){
   $("#vMic").onclick=()=>{ if(vRec) vStop(); else vListen(); };
   if(SR) vListen(); else focusLater("#vText",80);
 }
+function setVFace(m){ const f=$("#vFace"), u=av(m); if(f&&u){ f.src=u; f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); } }
 function vStop(){ if(vRec){ try{ vRec.abort(); }catch(e){} vRec=null; } const m=$("#vMic"); if(m) m.classList.remove("on"); const w=$("#vWave"); if(w) w.classList.remove("on"); }
 function vListen(){
   if(!SR) return;
@@ -1368,7 +1408,7 @@ function vListen(){
   try{
     vRec=new SR(); vRec.lang="de-DE"; vRec.interimResults=true; vRec.maxAlternatives=5; vRec.continuous=false;
   }catch(e){ return vFallback("Spracherkennung startet nicht."); }
-  vRec.onstart=()=>{ buzz(15); $("#vMic").classList.add("on"); $("#vWave").classList.add("on"); $("#vLive").textContent="Ich höre zu …"; $("#vErr").textContent=""; };
+  vRec.onstart=()=>{ buzz(15); setVFace("listen"); $("#vMic").classList.add("on"); $("#vWave").classList.add("on"); $("#vLive").textContent="Ich höre zu …"; $("#vErr").textContent=""; };
   vRec.onresult=e=>{
     gotAny=true; let interim="";
     for(let k=e.resultIndex;k<e.results.length;k++){ const r=e.results[k];
@@ -1378,7 +1418,7 @@ function vListen(){
   };
   vRec.onerror=e=>{
     if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture") vFallback("Das Mikrofon ist hier gesperrt.");
-    else if(e.error==="no-speech") { const lv=$("#vLive"); if(lv) lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; }
+    else if(e.error==="no-speech") { setVFace("skeptic"); const lv=$("#vLive"); if(lv) lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; }
     else if(e.error==="network") vFallback("Spracherkennung braucht Internet.");
   };
   vRec.onend=()=>{ const had=alts; vStop(); if(had&&had.length) vUnderstand(had); else if(!gotAny){ const lv=$("#vLive"); if(lv&&lv.textContent==="Ich höre zu …") lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; } };
@@ -1406,8 +1446,10 @@ function voiceConfirm(p){
     const useNew=!st.tabId;
     const total=st.items.reduce((s,x)=>s+(prod(x.id)||{price:0}).price*x.qty,0);
     const ready=st.area && st.items.length && (st.tabId || st.newName.trim() || true);
-    modal(`<div class="vconf"><h2>Richtig verstanden?</h2>
-      <p class="vheard">„${esc(st.heard)}“</p>
+    const unsure=!st.area||!st.items.length||st.unknown.length;
+    const face=av(unsure?"skeptic":"grin");
+    modal(`<div class="vconf"><div class="vchead">${face?`<img class="vcface" src="${face}" alt="">`:""}<div><h2>${unsure?"Hä? Nicht ganz …":"Richtig verstanden?"}</h2>
+      <p class="vheard">„${esc(st.heard)}“</p></div></div>
       <span class="lbl">Platz ${st.area?"":'<b class="vneed">← bitte wählen</b>'}</span>
       <div class="vchips">${AREAS.map(a=>`<button data-va="${a.id}" class="${a.id===st.area?"on":""}">${a.name}</button>`).join("")}</div>
       ${st.area?`<span class="lbl">Gast</span>
@@ -1460,13 +1502,14 @@ function voiceBook(st){
   closeModal();
   const n=st.items.reduce((s,x)=>s+x.qty,0);
   const list=st.items.map(x=>`${x.qty}× ${(prod(x.id)||{name:x.id}).name}`).join(", ");
-  showFx(name,`${areaName(st.area)} · +${n} · ${list}`,"",()=>{
+  showFx(name,`${areaName(st.area)} · +${n} · ${list}`,"",()=>{ dimiMood("neutral");
     if(cur===tabId) renderTab();
     else if(cur){ /* anderer Deckel offen: dort bleiben */ }
     else { pulseTab=tabId; renderFloor(); setTimeout(()=>{ pulseTab=null; },1700); }
-  });
+  },"laugh");
 }
 $("#btnMic").onclick=()=>voiceDialog(null);
+dimiInit();
 $("#btnMicTab").onclick=()=>voiceDialog(cur);
 
 /* =========================================================
