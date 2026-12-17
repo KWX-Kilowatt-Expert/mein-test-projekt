@@ -149,6 +149,32 @@ function applyOp(s, op){
       if(findBy(s.debts,op.pid)) return;
       s.debts.push({id:op.pid, name:op.name, created:op.at, amount:r2(op.amount), paid:0, status:"offen", note:op.note||"", lines:[], staff:op.staff||"", closed:0});
       addRegular(s,op.name); return;
+    case "debtSettle":                                // erledigt ohne Kasse (z. B. privat/außerhalb bezahlt)
+      var ds=findBy(s.debts,op.debt); if(!ds || ds.status!=="offen") return;
+      ds.paid=ds.amount; ds.status="bezahlt"; ds.closed=op.at;
+      ds.note=(ds.note?ds.note+" · ":"")+"erledigt ohne Kasse"+(op.note?": "+op.note:"")+(op.staff?" ("+op.staff+")":""); return;
+    case "debtDel":                                   // Fehleintrag entfernen
+      s.debts=s.debts.filter(function(x){ return x.id!==op.debt; }); return;
+    case "debtEdit":                                  // Name / Betrag / Notiz korrigieren
+      var de=findBy(s.debts,op.debt); if(!de) return;
+      if(op.name) de.name=String(op.name);
+      if(op.amount!==undefined && Number(op.amount)>0) de.amount=r2(Math.max(Number(op.amount),de.paid));
+      if(op.note!==undefined) de.note=String(op.note);
+      if(de.paid>=de.amount-0.001 && de.paid>0){ de.status="bezahlt"; de.closed=de.closed||op.at; } else { de.status="offen"; de.closed=0; }
+      return;
+    case "debtMerge":                                 // mehrere Einträge einer Person zusammenlegen
+      var list=(op.debts||[]).map(function(id){ return findBy(s.debts,id); }).filter(function(x){ return x && x.status==="offen"; });
+      if(list.length<2) return;
+      list.sort(function(a,b){ return (a.created||0)-(b.created||0); });
+      var keep=list[0];
+      list.slice(1).forEach(function(x){
+        keep.amount=r2(keep.amount+x.amount); keep.paid=r2(keep.paid+x.paid);
+        keep.lines=(keep.lines||[]).concat(x.lines||[]);
+        if(x.note && keep.note.indexOf(x.note)<0) keep.note=(keep.note?keep.note+" · ":"")+x.note;
+      });
+      var gone=list.slice(1).map(function(x){ return x.id; });
+      s.debts=s.debts.filter(function(x){ return gone.indexOf(x.id)<0; });
+      return;
     case "debtPay":
       var d=findBy(s.debts,op.debt); if(!d || d.status!=="offen") return;
       var amt=r2(Math.min(op.amount, d.amount-d.paid)); if(amt<=0) return;

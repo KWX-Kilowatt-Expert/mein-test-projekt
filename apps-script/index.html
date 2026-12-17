@@ -363,6 +363,11 @@ button.li.pay .mth{font-weight:600}
 .pplink{display:block;font-size:12px;color:var(--muted);word-break:break-all;margin-top:4px}
 .bigqr{width:min(72vw,360px);aspect-ratio:1;margin:12px auto;padding:10px;background:#fff;border:1px solid #d8c9ad;border-radius:10px}
 @media (max-width:720px){ .paybox.pp{grid-template-columns:1fr;justify-items:center;text-align:center} .paybox .qr{width:190px;height:190px} }
+.dtools{display:grid;gap:8px}
+.dtools .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
+.dtools .btn small{font-weight:400;font-size:12px;color:var(--muted)}
+.dmerge{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dmerge button{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--gold);background:#2e2416;color:var(--gold2);font-weight:600;text-align:left}
 .err{color:#f0a58f;font-size:14px;margin-top:8px;min-height:18px}
 
 @media (max-width:1250px){ .sub{display:none} }
@@ -1041,11 +1046,17 @@ function debtsDialog(q="",showPaid=false){
   const total=open.reduce((s,d)=>s+d.amount-d.paid,0);
   modal(`<h2>Schuldenbuch</h2><p class="hint">${open.length} offen · insgesamt <b class="num">${eur(total)}</b></p>
     <input class="field" id="dq" value="${esc(q)}" placeholder="Name suchen …" autocomplete="off" style="font-size:17px">
+    ${(()=>{ const g={}; open.forEach(d=>{ const k=d.name.trim().toLowerCase(); (g[k]=g[k]||[]).push(d); });
+      const dup=Object.values(g).filter(x=>x.length>1);
+      return dup.length?`<div class="dmerge">${dup.map(x=>`<button data-merge="${x.map(d=>d.id).join(",")}">🔗 ${esc(x[0].name)}: ${x.length} Einträge zusammenlegen (${eur(x.reduce((s,d)=>s+d.amount-d.paid,0))})</button>`).join("")}</div>`:""; })()}
     <div style="margin-top:8px">${open.filter(f).map(d=>`<button class="dl" data-debt="${d.id}"><span class="who">${esc(d.name)}<small>${dateStr(d.created)}${d.note?" · "+esc(d.note):""}${d.lines.length?" · "+esc(d.lines.map(l=>l.qty+"× "+l.name).join(", ")):""}${d.paid?` · schon ${eur(d.paid)} bezahlt`:""}</small></span><span class="amt num">${eur(d.amount-d.paid)}</span></button>`).join("") || `<p class="hint" style="margin-top:12px">Keine offenen Schulden${q?" für diese Suche":""}.</p>`}</div>
     ${showPaid&&paid.length?`<span class="lbl">Zuletzt beglichen</span>${paid.filter(f).map(d=>`<div class="dl done"><span class="who">${esc(d.name)}<small>${dateStr(d.created)} → ${d.closed?dateStr(d.closed):""}</small></span><span class="amt p num">${eur(d.amount)}</span></div>`).join("")}`:""}
     <div class="row"><button class="btn" id="dp">${showPaid?"Beglichene ausblenden":"Beglichene zeigen"}</button><button class="btn" id="dnw">+ Anschreiben</button><button class="btn pri" id="cx">Fertig</button></div>`);
   const dq=$("#dq"); dq.oninput=()=>{ const pos=dq.selectionStart; debtsDialog(dq.value,showPaid); const n=$("#dq"); n.focus(); n.setSelectionRange(pos,pos); };
   $$("[data-debt]").forEach(b=>b.onclick=()=>debtPayDialog(V.debts.find(d=>d.id===b.dataset.debt)));
+  $$("[data-merge]").forEach(b=>b.onclick=()=>{ const ids=b.dataset.merge.split(","), ds=ids.map(id=>V.debts.find(d=>d.id===id)).filter(Boolean);
+    if(!confirm(`${ds.length} Einträge von ${ds[0].name} zu einem zusammenlegen (${eur(ds.reduce((s,d)=>s+d.amount-d.paid,0))})?`)) return;
+    dispatch({t:"debtMerge",debts:ids}); toast(`${ds[0].name}: zusammengelegt ✓`,false); debtsDialog(q,showPaid); });
   $("#dp").onclick=()=>debtsDialog(q,!showPaid);
   $("#dnw").onclick=debtNewDialog;
   $("#cx").onclick=()=>closeModal();
@@ -1061,7 +1072,18 @@ function debtPayDialog(d){
       <input class="field num" id="da" inputmode="decimal" value="${numIn(rest)}">
       <span class="lbl">Zahlart</span>${methodBtns(method,false)}
       <div class="err" id="de"></div>
-      <div class="row"><button class="btn" id="cx">Zurück</button><button class="btn gold" id="ok">Zahlung buchen</button></div>`);
+      <div class="row"><button class="btn" id="cx">Zurück</button><button class="btn gold" id="ok">Zahlung buchen</button></div>
+      <span class="lbl">Verwalten</span>
+      <div class="dtools">
+        <button class="btn" id="dSettle">✓ Erledigt – ohne Kasse<small>schon bezahlt, zählt nicht in die Tageskasse</small></button>
+        <button class="btn" id="dEdit">✏️ Bearbeiten<small>Name, Betrag oder Notiz ändern</small></button>
+        <button class="btn danger" id="dDel">🗑 Löschen<small>nur bei Fehleintrag</small></button>
+      </div>`);
+    $("#dSettle").onclick=()=>{ const why=prompt(`${d.name}: ${eur(rest)} als erledigt markieren – OHNE Buchung in der Kasse.\nKurzer Grund (optional):`,"außerhalb bezahlt");
+      if(why===null) return; dispatch({t:"debtSettle",debt:d.id,note:why.trim()}); toast(`${d.name}: erledigt (ohne Kasse) ✓`,false); debtsDialog(); };
+    $("#dDel").onclick=()=>{ if(!confirm(`Eintrag von ${d.name} über ${eur(d.amount)} wirklich LÖSCHEN?\n(Nur bei Fehleintrag – sonst lieber „Erledigt ohne Kasse“.)`)) return;
+      dispatch({t:"debtDel",debt:d.id}); toast(`${d.name}: Eintrag gelöscht`,false); debtsDialog(); };
+    $("#dEdit").onclick=()=>debtEditDialog(d);
     $$("[data-me]").forEach(b=>b.onclick=()=>{ const v=$("#da").value; method=b.dataset.me; draw(); $("#da").value=v; });
     $("#cx").onclick=()=>debtsDialog();
     $("#ok").onclick=()=>{ const a=parseEur($("#da").value);
@@ -1070,6 +1092,19 @@ function debtPayDialog(d){
       toast(`${d.name}: ${eur(a)} · ${METHODS[method]} ✓`,false); debtsDialog(); };
   };
   draw();
+}
+function debtEditDialog(d){
+  modal(`<h2>Eintrag bearbeiten</h2><p class="hint">Angeschrieben am ${new Date(d.created).toLocaleDateString("de-DE")}${d.paid?` · schon ${eur(d.paid)} bezahlt`:""}</p>
+    <span class="lbl">Name</span><input class="field" id="en" value="${esc(d.name)}" autocomplete="off">
+    <span class="lbl">Betrag gesamt €</span><input class="field num" id="ea" inputmode="decimal" value="${numIn(d.amount)}">
+    <span class="lbl">Notiz</span><input class="field" id="eno" value="${esc(d.note||"")}" style="font-size:16px;font-family:var(--sans);font-weight:400">
+    <div class="err" id="ee"></div>
+    <div class="row"><button class="btn" id="cx">Zurück</button><button class="btn pri" id="ok">Speichern</button></div>`);
+  $("#cx").onclick=()=>debtPayDialog(d);
+  $("#ok").onclick=()=>{ const n=$("#en").value.trim(), a=parseEur($("#ea").value);
+    if(!n||!(a>0)){ $("#ee").textContent="Bitte Name und Betrag eingeben."; return; }
+    if(a<d.paid-0.001){ $("#ee").textContent=`Der Betrag kann nicht kleiner sein als schon bezahlt (${eur(d.paid)}).`; return; }
+    dispatch({t:"debtEdit",debt:d.id,name:n,amount:a,note:$("#eno").value.trim()}); toast("Gespeichert ✓",false); debtsDialog(); };
 }
 function debtNewDialog(){
   modal(`<h2>Anschreiben</h2><p class="hint">Für Schulden ohne Deckel, z. B. Geld geliehen oder alte Schulden nachtragen.</p>

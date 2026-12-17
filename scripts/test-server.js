@@ -106,6 +106,21 @@ const fl=api({pin:"0000",since:-1,ops:[]}).state;
 assert.strictEqual(fl.tabs.find(x=>x.id==="TL").last,"fruh-kolsch", "letztes Getränk aus Tabelle");
 assert.strictEqual(fl.learn.lumumba["coffee-baileys"],2, "Gelerntes aus Tabelle");
 assert.strictEqual(fl.learn.jeber["jever-pils"],1);
+// Schulden verwalten: zusammenlegen, erledigt ohne Kasse, bearbeiten, löschen
+{ const nPay=()=>api({pin:"0000",since:-1,ops:[]}).state.payments.length;
+  r=api({pin:"0000",ops:[op({t:"debtNew",pid:"DV1",name:"David",amount:22,note:"Forderungen"}),op({t:"debtNew",pid:"DV2",name:"David",amount:12}),
+    op({t:"debtNew",pid:"DV3",name:"Vadim",amount:56}),op({t:"debtNew",pid:"DV4",name:"Fehler",amount:5})]});
+  const before=nPay();
+  r=api({pin:"0000",ops:[op({t:"debtMerge",debts:["DV1","DV2"]})]});
+  const dv=r.state.debts.find(x=>x.id==="DV1"); assert.strictEqual(dv.amount,34); assert.ok(!r.state.debts.find(x=>x.id==="DV2"), "zusammengelegt");
+  r=api({pin:"0000",ops:[op({t:"debtSettle",debt:"DV3",note:"bar privat"})]});
+  const vd=r.state.debts.find(x=>x.id==="DV3"); assert.strictEqual(vd.status,"bezahlt"); assert.ok(/ohne Kasse/.test(vd.note));
+  assert.strictEqual(nPay(),before, "erledigt ohne Kasse erzeugt keine Zahlung");
+  r=api({pin:"0000",ops:[op({t:"debtEdit",debt:"DV1",name:"David K.",amount:30,note:"korrigiert"})]});
+  assert.strictEqual(r.state.debts.find(x=>x.id==="DV1").amount,30); assert.strictEqual(r.state.debts.find(x=>x.id==="DV1").name,"David K.");
+  r=api({pin:"0000",ops:[op({t:"debtDel",debt:"DV4"})]}); assert.ok(!r.state.debts.find(x=>x.id==="DV4"));
+  assert.ok(!sheets.Schulden.data.some(x=>x[0]==="DV4"||x[0]==="DV2"), "auch aus der Tabelle weg");
+}
 // Einrichten: Einstellungen + Wochen-Trigger
 ctx.einrichten();
 assert.ok(sheets.Einstellungen.data.some(r=>r[0]==="Bericht an" && r[1]==="chef@example.com"));
