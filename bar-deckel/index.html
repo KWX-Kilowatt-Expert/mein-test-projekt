@@ -368,6 +368,10 @@ button.li.pay .mth{font-weight:600}
 .dtools .btn small{font-weight:400;font-size:12px;color:var(--muted)}
 .dmerge{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .dmerge button{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--gold);background:#2e2416;color:var(--gold2);font-weight:600;text-align:left}
+button.kpi.secret{background:none;border:0;padding:4px 6px;border-radius:10px;cursor:pointer;color:inherit;font:inherit}
+button.kpi.secret:active{background:var(--panel2)}
+button.kpi.secret span{letter-spacing:.06em}
+button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
 .err{color:#f0a58f;font-size:14px;margin-top:8px;min-height:18px}
 
 @media (max-width:1250px){ .sub{display:none} }
@@ -410,8 +414,8 @@ button.li.pay .mth{font-weight:600}
   <span class="pill" id="sync">…</span>
   <div class="spacer"></div>
   <div class="kpi"><small>Offene Deckel</small><span class="num" id="kOpen">0</span></div>
-  <div class="kpi k2"><small>Offen gesamt</small><span class="num" id="kSum">0,00 €</span></div>
-  <div class="kpi"><small>Kasse heute</small><span class="num" id="kPaid">0,00 €</span></div>
+  <button class="kpi k2 secret" id="kSumBox" aria-label="Offen gesamt anzeigen"><small>Offen gesamt 👁</small><span class="num" id="kSum">•••• €</span></button>
+  <button class="kpi secret" id="kPaidBox" aria-label="Kasse heute anzeigen"><small>Kasse heute 👁</small><span class="num" id="kPaid">•••• €</span></button>
   <button class="hbtn" id="btnDebts">Schulden<span class="cnt" id="kDebts" hidden></span></button>
   <button class="hbtn" id="btnDay">Kasse</button>
   <button class="hbtn staff" id="btnStaff">–</button>
@@ -778,6 +782,7 @@ function staffDialog(){
   if($("#lo")) $("#lo").onclick=()=>{ pin=""; LS.set("pd-pin",""); showLogin(); };
 }
 $("#btnStaff").onclick=staffDialog;
+$("#kSumBox").onclick=kpiReveal; $("#kPaidBox").onclick=kpiReveal;
 
 /* =========================================================
    Karte / Favoriten
@@ -801,6 +806,13 @@ function renderAll(){
   renderFloor();
   if(cur){ if(!T()){ closeTab(); toast("Deckel wurde auf einem anderen Gerät geschlossen",false); } else renderTab(); }
 }
+const kpiVal={sum:"",paid:""}; let kpiShow=false, kpiTimer=null;
+function kpiReveal(){
+  kpiShow=!kpiShow; clearTimeout(kpiTimer);
+  $$(".kpi.secret").forEach(b=>b.classList.toggle("open",kpiShow));
+  $("#kSum").textContent=kpiShow?kpiVal.sum:"•••• €"; $("#kPaid").textContent=kpiShow?kpiVal.paid:"•••• €";
+  if(kpiShow) kpiTimer=setTimeout(kpiReveal,10000);   // nach 10 s wieder verstecken
+}
 function renderFloor(){
   const f=$("#floor"); f.innerHTML="";
   AREAS.forEach(a=>{
@@ -822,8 +834,11 @@ function renderFloor(){
   });
   const d=dayKey();
   $("#kOpen").textContent=V.tabs.length;
-  $("#kSum").textContent=eur(V.tabs.reduce((s,t)=>s+tabTotal(t),0));
-  $("#kPaid").textContent=eur(V.payments.filter(p=>p.day===d&&!p.void).reduce((s,p)=>s+p.amount,0));
+  // Summen nur nach Antippen sichtbar (Gäste schauen mit aufs Tablet)
+  kpiVal.sum=eur(V.tabs.reduce((s,t)=>s+tabTotal(t),0));
+  kpiVal.paid=eur(V.payments.filter(p=>p.day===d&&!p.void).reduce((s,p)=>s+p.amount,0));
+  $("#kSum").textContent=kpiShow?kpiVal.sum:"•••• €";
+  $("#kPaid").textContent=kpiShow?kpiVal.paid:"•••• €";
   const od=V.debts.filter(x=>x.status==="offen").length;
   $("#kDebts").hidden=!od; $("#kDebts").textContent=od;
 }
