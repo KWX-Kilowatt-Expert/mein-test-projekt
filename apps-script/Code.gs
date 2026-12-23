@@ -337,7 +337,7 @@ function onEdit(){
  */
 function api(req){
   req=req||{};
-  if(String(req.pin||"").trim()!==pin_()) return {ok:false, error:"pin"};
+  if(!auth_(req)) return {ok:false, error:"pin"};
   var props=PropertiesService.getScriptProperties();
   var ops=req.ops||[];
   if(!ops.length){
@@ -417,6 +417,14 @@ function settings_(){
   c.put("settings",JSON.stringify(o),300); return o;
 }
 function pin_(){ return settings_()["pin"]||"0000"; }
+/** Anmeldung: Gibt es Zeilen „PIN <Name>“ im Blatt Einstellungen, gilt nur noch die PIN des jeweiligen Namens
+ *  (die gemeinsame PIN ist dann gesperrt). Sonst gilt die gemeinsame PIN. */
+function auth_(req){
+  var s=settings_(), p=String(req.pin||"").trim(), who=String(req.who||"").trim().toLowerCase(), named={};
+  Object.keys(s).forEach(function(k){ if(k.indexOf("pin ")===0 && String(s[k]).trim()) named[k.slice(4).trim()]=String(s[k]).trim(); });
+  if(Object.keys(named).length) return !!who && named[who]!==undefined && named[who]===p;
+  return p!=="" && p===pin_();
+}
 function ensureSetting_(key,val){
   var sh=sheet_("Einstellungen");
   var has=rows_("Einstellungen").some(function(r){ return String(r[0]).trim().toLowerCase()===key.toLowerCase(); });

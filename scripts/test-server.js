@@ -121,6 +121,14 @@ assert.strictEqual(fl.learn.jeber["jever-pils"],1);
   r=api({pin:"0000",ops:[op({t:"debtDel",debt:"DV4"})]}); assert.ok(!r.state.debts.find(x=>x.id==="DV4"));
   assert.ok(!sheets.Schulden.data.some(x=>x[0]==="DV4"||x[0]==="DV2"), "auch aus der Tabelle weg");
 }
+// Persönliche PINs: sobald „PIN <Name>“ existiert, ist die gemeinsame PIN gesperrt
+{ const E=sheets.Einstellungen; E.data.push(["PIN Andrej","9934"]); ctx.CacheService.getScriptCache().remove("settings");
+  assert.strictEqual(api({pin:"0000",who:"Andrej",ops:[]}).error,"pin", "0000 gesperrt");
+  assert.strictEqual(api({pin:"9934",who:"Dimi",ops:[]}).error,"pin", "PIN gilt nur für Andrej");
+  assert.ok(api({pin:"9934",who:"andrej",ops:[]}).ok, "Andrej mit 9934");
+  E.data=E.data.filter(r=>r[0]!=="PIN Andrej"); ctx.CacheService.getScriptCache().remove("settings");
+  assert.ok(api({pin:"0000",ops:[]}).ok, "ohne persönliche PINs gilt die gemeinsame wieder");
+}
 // Einrichten: Einstellungen + Wochen-Trigger
 ctx.einrichten();
 assert.ok(sheets.Einstellungen.data.some(r=>r[0]==="Bericht an" && r[1]==="chef@example.com"));

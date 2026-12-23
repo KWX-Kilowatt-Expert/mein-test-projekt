@@ -721,9 +721,9 @@ async function sync(){
   const batch=pending.slice(0,40);
   if(batch.length) setStatus("busy");
   try{
-    const res=await call({pin, since:rev, ops:batch});
+    const res=await call({pin, who:staff, since:rev, ops:batch});
     if(!res || !res.ok){
-      if(res && res.error==="pin"){ pin=""; LS.set("pd-pin",""); showLogin("Die PIN stimmt nicht (mehr)."); return; }
+      if(res && res.error==="pin"){ pin=""; LS.set("pd-pin",""); showLogin("PIN falsch – oder nicht die PIN für diesen Namen."); return; }
       throw new Error("Serverfehler");
     }
     const ids=new Set(batch.map(o=>o.id));
@@ -752,7 +752,7 @@ function setStatus(s){
    Anmeldung & Bedienung
    ========================================================= */
 function showLogin(msg=""){
-  modal(`<h2>Anmelden</h2><p class="hint">PIN eingeben (steht in der Google-Tabelle im Blatt „Einstellungen“).</p>
+  modal(`<h2>Anmelden</h2><p class="hint">Deinen Namen und deine persönliche PIN eingeben.</p>
     <input class="field num" id="lp" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
     <span class="lbl">Wer bedient?</span>
     <input class="field" id="ls" placeholder="Dein Name" value="${esc(staff)}" autocomplete="off">
@@ -777,7 +777,9 @@ function staffDialog(){
     <div class="row"><button class="btn" id="cx">Abbrechen</button><button class="btn pri" id="ok">Übernehmen</button></div>
     ${DEMO?"":`<div class="row"><button class="btn danger" id="lo">Abmelden (PIN vergessen)</button></div>`}`, {locked:!staff});
   $$("[data-st]").forEach(b=>b.onclick=()=>{ setStaff(b.dataset.st); closeModal(true); });
-  $("#ok").onclick=()=>{ const n=$("#ls").value.trim(); if(!n) return; setStaff(n); closeModal(true); };
+  $("#ok").onclick=()=>{ const n=$("#ls").value.trim(); if(!n) return;
+    if(!DEMO && n.toLowerCase()!==String(staff||"").toLowerCase()){ staff=n; pin=""; LS.set("pd-pin",""); showLogin(`Für ${n} bitte die eigene PIN eingeben.`); $("#ls").value=n; return; }
+    setStaff(n); closeModal(true); };
   $("#cx").onclick=()=>{ if(staff) closeModal(); };
   if($("#lo")) $("#lo").onclick=()=>{ pin=""; LS.set("pd-pin",""); showLogin(); };
 }

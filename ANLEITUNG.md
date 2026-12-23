@@ -88,6 +88,10 @@ Die Bilder von Dimi liegen **nicht** im öffentlichen Code, sondern in einer eig
 
 Ohne diese Datei zeigt die App einfach das 🎤.
 
+## Persönliche PINs
+Im Blatt **„Einstellungen“** für jede Person eine Zeile anlegen: Spalte A **`PIN Name`** (z. B. `PIN Andrej`), Spalte B die PIN (z. B. `9934`).
+Sobald es mindestens eine solche Zeile gibt, ist die **gemeinsame PIN gesperrt** – jeder meldet sich mit **seinem Namen + seiner PIN** an. Wer den Namen wechselt, muss die PIN dieses Namens eingeben. Zeile löschen = Person gesperrt.
+
 ## Updates einspielen
 Neuen Code wie in Schritt 2 einfügen, dann **Bereitstellen → Bereitstellungen verwalten → ✏️ → Version: Neue Version → Bereitstellen**.
 Die URL bleibt gleich.
