@@ -88,6 +88,13 @@ Die Bilder von Dimi liegen **nicht** im öffentlichen Code, sondern in einer eig
 
 Ohne diese Datei zeigt die App einfach das 🎤.
 
+## Zuletzt boniert, Verlauf und Symbole
+- **Links unten** steht immer die letzte Buchung (was, für wen, wer, Uhrzeit, „vor X Min“). Antippen zeigt die letzten 25 Buchungen aller offenen Deckel; ein Eintrag öffnet direkt den Deckel.
+- **✓** = gespeichert, **⏳** = wird noch gespeichert (Netz langsam).
+- Im Deckel oben rechts **🕒 Verlauf**: alle Buchungen dieses Gastes mit Uhrzeit und Bedienung. Zurückgenommene Striche erscheinen rot durchgestrichen.
+- Auf den Gast-Kacheln steht „zuletzt … Min“.
+- Jedes Getränk hat ein kleines Symbol (kleines/großes Bier, Flasche, Wein, Schorle, Cola rot/Zero schwarz, Shot, Cocktail …). Neue Artikel bekommen automatisch ein passendes Symbol anhand von Name und Kategorie.
+
 ## Persönliche PINs
 Im Blatt **„Einstellungen“** für jede Person eine Zeile anlegen: Spalte A **`PIN Name`** (z. B. `PIN Andrej`), Spalte B die PIN (z. B. `9934`).
 Sobald es mindestens eine solche Zeile gibt, ist die **gemeinsame PIN gesperrt** – jeder meldet sich mit **seinem Namen + seiner PIN** an. Wer den Namen wechselt, muss die PIN dieses Namens eingeben. Zeile löschen = Person gesperrt.

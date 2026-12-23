@@ -405,6 +405,44 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
   .billfoot{padding:8px 12px 12px}.total{margin-bottom:8px}.total b{font-size:26px}
   .abtn{padding:9px 4px}.abtn.pay{padding:12px;font-size:16px}
 }
+/* Getränke-Symbole */
+.pi{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#120d0a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.pi svg{width:30px;height:30px;display:block}
+.prod .ph{display:flex;align-items:center;gap:9px;padding-right:22px}
+.line .ln{display:flex;align-items:center;gap:8px}
+.line .ln .pi{width:30px;height:30px;border-radius:8px}.line .ln .pi svg{width:25px;height:25px}
+/* Zuletzt boniert (links unten) */
+.recent{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:15;max-width:min(430px,calc(100vw - 120px))}
+.sheet.open ~ .recent{display:none}
+.recent .rpill{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(28,21,15,.96);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:left;color:var(--ink);width:100%}
+.recent .rpill .rt{display:flex;flex-direction:column;min-width:0}
+.recent .rpill b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .rpill small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .rlbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.recent .rlist{display:none;margin-bottom:8px;max-height:min(62vh,560px);overflow:auto;border-radius:16px;background:rgba(28,21,15,.98);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.recent.open .rlist{display:block}
+.rlist h4{margin:0;padding:12px 14px 6px;font-family:var(--serif);font-size:20px;color:var(--gold2);display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-transform:none;letter-spacing:0}
+.rlist h4 small{font-family:var(--sans);font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0}
+.lg{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px 14px;border-top:1px solid #33261b;text-align:left;width:100%;color:var(--ink);background:none}
+.lg .lgw{font-size:15px;font-weight:600;line-height:1.15}
+.lg .lgm{grid-column:2;font-size:12px;color:var(--muted)}
+.lg .lgt{grid-row:1/3;grid-column:3;text-align:right;font-size:12px;color:var(--muted);line-height:1.3}
+.lg .lgt b{display:block;font-size:14px;color:var(--ink)}
+.lg .pi{grid-row:1/3}
+.lg.neg .lgw{color:#ff9b8f;text-decoration:line-through}
+.lg.fresh{background:rgba(111,154,91,.14)}
+.st{font-size:11px;font-weight:700;margin-left:6px}
+.st.ok{color:#8fcf7a}.st.wait{color:#f0c060}
+/* Verlauf im Deckel */
+.billhead .hbtn2{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:10px;border:1px solid #b9a586;background:#f3e8d2;color:#5a4632;font-size:13px;font-weight:600}
+.billhead .hbtn2.on{background:#5a4632;color:#f3e8d2}
+.hist .lg{border-top:1px dotted #c8b598;color:#2b1f15}
+.hist .lg .lgm,.hist .lg .lgt{color:#7a6650}.hist .lg .lgt b{color:#2b1f15}
+.hist .lg.fresh{background:rgba(111,154,91,.18)}
+.hist .lg.neg .lgw{color:#a8322a}
+.chip .t .ago{color:var(--gold)}
+.recent.open{z-index:30}
+@media (max-width:700px){ main{padding-bottom:92px} .recent.open{max-width:none;right:max(14px,env(safe-area-inset-right))} }
 </style>
 </head>
 <body>
@@ -436,7 +474,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
       <div class="grid" id="grid"></div>
     </div>
     <aside class="bill">
-      <div class="billhead"><div class="fr">Deckel</div><small id="bMeta"></small></div>
+      <div class="billhead"><div class="fr">Deckel</div><small id="bMeta"></small><button class="hbtn2" id="btnHist">🕒 Verlauf</button></div>
       <div class="lines" id="lines"></div>
       <div class="billfoot">
         <div class="total"><span>Summe</span><b class="num" id="bTotal">0,00 €</b></div>
@@ -453,6 +491,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
 </section>
 
 <button class="micfab" id="btnMic" aria-label="Spracheingabe">🎤</button>
+<div class="recent" id="recent" hidden><div class="rlist" id="rList"></div><button class="rpill" id="rPill"></button></div>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="okfx" id="okfx" aria-live="polite"><div class="okcard">
   <div class="okwrap"><img class="okface" id="okFace" alt=""><div class="okburst" id="okBurst"></div><svg class="okcircle" viewBox="0 0 120 120"><circle class="okring" cx="60" cy="60" r="52"/><path class="okcheck" d="M36 62 l16 16 l32 -34"/></svg></div>
@@ -465,6 +504,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
 var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 </script>
 <script>
+var LOG_MAX=40;
 var AREAS=[{"id":"ph","name":"Podest hinten"},{"id":"fe","name":"Fenster"},{"id":"t2","name":"Tisch 2"},{"id":"pv","name":"Podest vorne"},{"id":"sh","name":"Säule hinten"},{"id":"sv","name":"Säule vorne"},{"id":"t1","name":"Tisch 1"},{"id":"ba","name":"Bar"},{"id":"xt","name":"X-TRA"}];
 var METHODS={"bar":"Bar","ec":"EC-Karte","paypal":"PayPal","schulden":"Anschreiben"};
 var MENU_CATS=[["Cocktails",[["Cuba Libre",8.5,"Rum, Limette, Cola"],["El Gringo",11,"Rum, Tequila, Cachaça, Mango, Maracuja"],["Caipirinha",11,"Cachaça, Limette, Rohrzucker"],["Long Island Ice Tea",11,"Rum, Wodka, Tequila, Gin, Triple Sec, Cola"],["Margarita Erdbeere",11,"Tequila, Triple Sec, Erdbeere, Limette"],["Margarita Naturale",11,"Tequila, Triple Sec, Limette"],["Mojito",11,"Rum, Minze, Limette, Zucker, Soda"],["Moscow Mule",11,"Vodka, Lime, Spicy Ginger, Gurke"],["Planter's Punch",11,"Rum, Zitrone, Orange, Angostura, Grenadine"],["Royal Navy Fog Cutter",11,"Gin, Rum, Brandy, Portwein, O-Saft, Mandel"],["Titty Twister",11,"Tequila, Whisky, Grappa, Maracuja, Limette"]]],["Before Dinner",[["French 68",11,"Calvados, Brandy, Zitrone, Grenadine, Sekt"],["French 75",11,"Gin, Zitrone, Zucker, Angostura, Sekt"],["Gin Fizz",11,"Gin, Zitrone, Zucker, Soda"],["Manhattan",11,"Whiskey, Vermouth dry + rosso, Angostura"],["Martini Cocktail",11,"Gin, Vermouth dry"],["Negroni",11,"Gin, Vermouth, Campari"],["Spider Bite",11,"Wodka, Triple Sec, Malibu, Angostura"]]],["After Dinner",[["Jamaica Fire",11,"Jamaican Rum, Mandel, Zitrone, Maracuja, Rum 73%"],["Mai Tai",11,"Jamaican Rum, Triple Sec, Mandel, Limette"],["Mer du Sud",11,"Cointreau, Blue Curaçao, Ananas, Ginger Ale"],["Piña Colada",11,"Rum, Ananas, Kokos"],["Prince",11,"Tequila, 43er, Kokos, Maracuja"],["Sex on the Beach",11,"Wodka, Triple Sec, Cranberry, Maracuja, Ananas"],["White Russian",11,"Kahlúa, Wodka, Sahne"]]],["Sours",[["43 Sour",9.5,"43er, Zitrone"],["Aperol Sour",9.5,"Aperol, Zitrone"],["Gin Sour",9.5,"Gin, Limette, Rohrzucker"],["Rum Sour (Daiquiri)",9.5,"Rum, Limette, Rohrzucker"],["Pisco Sour",9.5,"Pisco, Limette, Rohrzucker"],["Whisky Sour",9.5,"Scotch, Zitrone, Rohrzucker"],["Frangelico Sour",9.5,"Frangelico, Limette"],["Vodka Sour",9.5,"Vodka, Limette, Rohrzucker"]]],["Mocktails",[["Acapulco Gold",8,"Ananas, Kokos, Grapefruit"],["Coconut Kiss",8,"Ananas, Kirsch, Zitrone, Kokos"],["Coconut Lips",8,"Ananas, Himbeer, Kokos"],["Fernando",8,"Limette, Rohrzucker, Spicy Ginger"],["Herbal Strawberry",8,"Erdbeere, Basilikum, Maracuja, Cranberry"],["San Francisco",8,"O-Saft, Ananas, Grapefruit, Zitrone, Grenadine"],["Virgin Mojito",8,"Minze, Rohrzucker, Limette, Tonic"]]],["Gin & Tonic",[["Monkey 47",12,"4cl · mit Thomas Henry Tonic"],["Bombay Sapphire",9.5,"4cl · mit Tonic"],["Hendrick's",9.5,"4cl · mit Tonic"],["Tanqueray London",9.5,"4cl · mit Tonic"],["Tanqueray Rangpur",9.5,"4cl · mit Tonic"],["Tanqueray Sevilla",9.5,"4cl · mit Tonic"],["Tanqueray No. 10",11,"4cl · mit Tonic"]]],["Whisky",[["Cragganmore 12",11,"Speyside · 4cl"],["Dalwhinnie 15",11,"Highlands · 4cl"],["Glenkinchie 10",11,"Lowlands · 4cl"],["Oban 14",11,"Highlands · 4cl"],["Talisker 10",11,"Skye · 4cl"],["Lagavulin 16",14,"Islay · 4cl"]]],["Rum · Brandy · Port",[["Havana Club 7",8.8,"Rum · 4cl"],["Matusalem 15",9.5,"Rum · 4cl"],["Appleton Extra 12",11,"Rum · 4cl"],["Cardenal Mendoza Gran Reserva",8.8,"Brandy · 4cl"],["Cardenal Mendoza Carta Real",14,"Brandy · 4cl"],["Messias Port 10",6,"Portwein · 5cl"]]],["Tequila & Mezcal",[["Jose Cuervo Especial",3,"Silver/Reposado · 2cl"],["1800 Blanco",4,"2cl"],["1800 Añejo",4,"2cl"],["Don Julio Reposado",5,"2cl"],["Cuervo Reserva de la Familia",11,"2cl"],["Montelobos Espadín",5,"Mezcal · 2cl"],["Mezcal Local Destilado",7,"Mezcal · 2cl"]]],["Shooters",[["Mexikaner",3,"3cl"],["Red Ouzo",3,"3cl"],["B 52",3.5,"3cl"],["Brain Damage",3.5,"3cl"],["Hiroshima",3.5,"3cl"],["Orgasmus",3.5,"3cl"],["Pepito Negro",3.5,"3cl"],["Wild Dog",3.5,"3cl"]]],["Bittersüßes",[["Sambuca Molinari",3,"2cl · Kaffeebohnen"],["Averna",3,"2cl"],["Jägermeister",3,"2cl · eiskalt"],["Ramazzotti",3,"2cl"],["Amaretto",4,"4cl"],["Baileys",5,"4cl"],["Frangelico",5,"4cl"]]],["Aperitif",[["Prosecco Spumante",4,"10cl"],["Martini Bianco",5,"10cl"],["Campari",7,"4cl · Orange/Soda"],["Pastis 51",7,"4cl · + Eau"],["Longdrink",7,"4cl Spirituose + Filler"],["Aperol Spritz",7,"20cl"],["Prosecco auf Eis",7,"20cl"]]],["Bier",[["Früh Kölsch",2.8,"0,2 l · vom Fass"],["Kranz Kölsch",28,"11 × 0,2 l"],["Jever Pils",4,"0,3 l · vom Fass"],["San Miguel",4,"0,3 l · vom Fass"],["Büble Dunkel (Halbe)",6,"0,5 l · vom Fass"],["Beck's",3.5,"0,33 l · Flasche"],["Andechser Weißbier",5,"0,5 l · Flasche"],["Jever Fun",3.5,"0,33 l · alkoholfrei"]]],["Kaffee",[["Espresso",1.5,""],["Espresso Doppio",3,""],["Kaffee",3,""],["Cappuccino",3.5,""],["Espresso Corretto",4,"1cl Grappa"],["Espresso Carajillo",4,"1cl Brandy"],["Coffee Baileys",6,"4cl Baileys"],["Coffee Kahlúa",6,"4cl Kahlúa"]]],["Alkoholfrei",[["Wasser 0,25",2.5,"Teinacher medium/naturell"],["Wasser 0,75",5.5,"Teinacher medium/naturell"],["Black Forest",3,"0,4 l"],["Coca Cola",3.5,"0,33 l"],["Cola Zero",3.5,"0,33 l"],["Red Bull",3.8,"0,25 l"],["Thomas Henry",3.5,"0,2 l · Tonic, Ginger Ale, Bitter Lemon …"],["Saft 0,2",3,"Ananas, Apfel, Grapefruit, Orange, Maracuja"],["Saft 0,4",5,"Ananas, Apfel, Grapefruit, Orange, Maracuja"],["Schorle 0,4",3.5,"Apfel, Orange, Maracuja …"]]]];
@@ -496,6 +536,7 @@ function applyOp(s, op){
       var q=(t.items[op.item]||0)+op.d; if(q<0) return;
       if(op.d>0 && !t.meta[op.item]) t.meta[op.item]={name:op.name, price:Number(op.price)||0, cat:op.cat||""};
       if(op.d>0) t.last=op.item;
+      logAdd_(t,op);
       if(q===0){ delete t.items[op.item]; delete t.meta[op.item]; } else t.items[op.item]=q;
       bumpStat(s,op.item,op.d); return;
     case "rename": if(t && op.name){ t.name=op.name; addRegular(s,op.name); } return;
@@ -515,6 +556,8 @@ function applyOp(s, op){
     case "merge":
       var o=findBy(s.tabs,op.into); if(!t||!o||t===o) return;
       for(var id in t.items){ o.items[id]=(o.items[id]||0)+t.items[id]; if(!o.meta[id]) o.meta[id]=t.meta[id]; }
+      o.log=(o.log||[]).concat((t.log||[]).map(function(e){ var c={}; for(var k in e) c[k]=e[k]; c.from=t.name; return c; }))
+        .sort(function(a,b){ return a.at-b.at; }).slice(-LOG_MAX);
       s.tabs=s.tabs.filter(function(x){ return x!==t; }); return;
     case "drop":
       if(!t) return;
@@ -615,6 +658,13 @@ function applyOp(s, op){
       s.closes=s.closes||[]; if(findBy(s.closes,op.pid)) return;
       var rep=op.report||{}; rep.id=op.pid; rep.at=op.at; rep.staff=op.staff||""; s.closes.push(rep); return;
   }
+}
+function logAdd_(t,op){
+  var L=t.log||(t.log=[]), e=L[L.length-1], at=Number(op.at)||Date.now();
+  if(e && e.item===op.item && e.by===(op.staff||"") && at-e.at<60000 && !e.from){
+    e.d+=op.d; e.at=at; e.op=op.id; if(e.d===0) L.pop();
+  } else L.push({at:at, item:op.item, d:op.d, by:op.staff||"", op:op.id});
+  if(L.length>LOG_MAX) L.splice(0,L.length-LOG_MAX);
 }
 function fmtE(n){
   n=Number(n)||0; var neg=n<-0.004; var p=Math.abs(Math.round(n*100)/100).toFixed(2).split(".");
@@ -731,7 +781,7 @@ async function sync(){
     let changed=batch.length>0;
     if(res.state){ if(JSON.stringify(res.state)!==JSON.stringify(base)){ base=res.state; LS.set("pd-base",base); changed=true; } }
     rev=res.rev; LS.set("pd-rev",rev); fails=0; setStatus("ok");
-    if(changed) refresh();
+    if(changed) refresh(); else if(batch.length===0 && V) renderRecent();
   }catch(e){ fails++; setStatus("off"); console.warn(e); }
   finally{
     inflight=false;
@@ -787,6 +837,116 @@ $("#btnStaff").onclick=staffDialog;
 $("#kSumBox").onclick=kpiReveal; $("#kPaidBox").onclick=kpiReveal;
 
 /* =========================================================
+   Getränke-Symbole (kleine Bildchen, damit man beim Tippen nicht lesen muss)
+   ========================================================= */
+const IC=(()=>{
+  const G='#efe7d4';                       // Glas-Umriss
+  const gl=(d,fill)=>`<path d="${d}" fill="${fill||"none"}" stroke="${G}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const ice=(x,y)=>`<rect x="${x}" y="${y}" width="4.5" height="4.5" rx="1" fill="#ffffff" opacity=".75"/>`;
+  const bub=(pts)=>pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r||.8}" fill="#fff" opacity=".8"/>`).join("");
+  const lime=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c||"#8bc34a"}" stroke="#e8f5c8" stroke-width="1"/><path d="M${x-2.4} ${y}h4.8M${x} ${y-2.4}v4.8" stroke="#e8f5c8" stroke-width=".7"/>`;
+  const straw=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c||"#ff5a5a"}" stroke-width="1.8" stroke-linecap="round"/>`;
+  const stem=`<path d="M16 21v7M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`;
+  const highball=(liq,extra)=>`<path d="M10 9h12l-1 19H11z" fill="${liq}"/>${extra||""}${gl("M9.5 5h13l-1.4 23.5h-10.2z")}`;
+  const tumbler=(liq,extra)=>`<path d="M8.6 15h14.8l-.9 12H9.5z" fill="${liq}"/>${extra||""}${gl("M7.5 10h17l-1.6 18H9.1z")}`;
+  const S={
+    beerS:   `<path d="M11.2 11h9.6l-.6 16.5h-8.4z" fill="#f2a516"/><path d="M11 7.5h10l-.2 3.6h-9.6z" fill="#fffbea"/>${bub([[14,16],[17,20],[15,24]])}${gl("M10.5 5.5h11l-1 22.5h-9z")}`,
+    beerL:   `<path d="M8.5 11h13v15.5a1.5 1.5 0 0 1-1.5 1.5h-10a1.5 1.5 0 0 1-1.5-1.5z" fill="#f2a516"/><path d="M8.3 6.5h13.4v4.6H8.3z" fill="#fffbea"/>${bub([[12,16],[17,19],[13,23],[18,24]])}${gl("M7.5 5h15v21.5a2.5 2.5 0 0 1-2.5 2.5h-10a2.5 2.5 0 0 1-2.5-2.5z")}<path d="M22.5 10h2.5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-2.5" fill="none" stroke="${G}" stroke-width="1.8"/>`,
+    weizen:  `<path d="M12 10.5h8c.3 4-1.6 6.4-1.6 10 0 3 .8 5 1 7.5h-6.8c.2-2.5 1-4.5 1-7.5 0-3.6-1.9-6-1.6-10z" fill="#f6b531"/><path d="M11.6 6.5h8.8l-.3 4h-8.2z" fill="#fffbea"/>${gl("M11 4.5h10c.6 5-1.8 8-1.8 12 0 3.6 1 7 1.3 11.5h-9c.3-4.5 1.3-7.9 1.3-11.5 0-4-2.4-7-1.8-12z")}`,
+    bottle:  `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#3f7d3a" stroke="${G}" stroke-width="1.3"/><rect x="11" y="16" width="10" height="6.5" rx="1" fill="#f4ead2"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#d9b44a"/>`,
+    bottleB: `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#7a4a1c" stroke="${G}" stroke-width="1.3"/><rect x="11" y="16" width="10" height="6.5" rx="1" fill="#f4ead2"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#d9b44a"/>`,
+    alkfrei: `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#3f7d3a" stroke="${G}" stroke-width="1.3"/><rect x="10.8" y="15.5" width="10.4" height="8" rx="1" fill="#f4ead2"/><text x="16" y="22" font-size="6.2" font-weight="700" text-anchor="middle" fill="#2e6b2a" font-family="Arial">0,0</text>`,
+    stout:   `<path d="M10 9.5h12l-1.1 18.5h-9.8z" fill="#2b170c"/><path d="M9.8 6.3h12.4l-.2 3.4H10z" fill="#f3e2bf"/>${gl("M9.2 5h13.6l-1.3 23.5H10.5z")}`,
+    kranz:   `<g transform="translate(0 2)">${[[6],[13],[20]].map(([x])=>`<path d="M${x+.6} 10h5.8l-.4 14h-5z" fill="#f2a516"/><path d="M${x+.5} 7.5h6v2.6h-6z" fill="#fffbea"/><path d="M${x} 6h7l-.6 18.5h-5.8z" fill="none" stroke="${G}" stroke-width="1.2"/>`).join("")}<path d="M4 25.5h24" stroke="#c98a3a" stroke-width="2.4" stroke-linecap="round"/></g>`,
+    wineRed: `<path d="M10.2 9.5h11.6c0 5.5-2.4 8.5-5.8 8.5s-5.8-3-5.8-8.5z" fill="#8e1b2c"/>${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    wineWh:  `<path d="M10.2 9.5h11.6c0 5.5-2.4 8.5-5.8 8.5s-5.8-3-5.8-8.5z" fill="#f1dc8a"/>${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    schorle: `<path d="M10.2 8h11.6c0 6.5-2.4 10-5.8 10s-5.8-3.5-5.8-10z" fill="#f6efc4"/>${bub([[13.5,11],[17,13.5],[15,15.5],[18.5,10.5]])}${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    sekt:    `<path d="M13.4 7.5h5.2l-.4 10a2.2 2.2 0 0 1-4.4 0z" fill="#f3d76a"/>${bub([[15.4,11],[16.6,14],[15.6,16.5]])}${gl("M12.8 3h6.4l-.5 15a2.7 2.7 0 0 1-5.4 0z")}<path d="M16 20.5v7.5M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    spritz:  `<path d="M8.6 10.5h14.8c0 5.6-3.3 8.5-7.4 8.5s-7.4-2.9-7.4-8.5z" fill="#f26b1d"/>${ice(11,11)}${lime(20.5,9.5,"#ff9f1c")}${gl("M8 5h16c.5 9.5-3.2 14.8-8 14.8S7.5 14.5 8 5z")}<path d="M16 19.8v8.2M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    martini: `<path d="M8.7 7.5h14.6L16 15.6z" fill="#e85a71"/><circle cx="18.5" cy="9.5" r="1.8" fill="#9ccc65"/><path d="M18.5 9.5L22 4" stroke="#c8a27a" stroke-width=".9"/>${gl("M6.5 5h19L16 16.5z")}<path d="M16 16.5v11.5M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    highball:highball("#a5d66b",ice(12,13)+ice(16,18)+`<path d="M12.5 10.5c2-1 3.5 0 5-1.5" stroke="#2e7d32" stroke-width="1.6" fill="none"/>`+straw(19,3,17,22,"#2e9e4f")),
+    tiki:    `<path d="M11.2 9.5h9.6c.4 3.5-1.6 5-1.6 8.5 0 2.8 2 4.2 2 7H10.8c0-2.8 2-4.2 2-7 0-3.5-2-5-1.6-8.5z" fill="#ffb627"/><path d="M11 21h10l-.3 4H11.3z" fill="#ff5f3d"/>${gl("M10.5 5h11c.8 5-2 7.5-2 12s2.5 5.5 2.5 9H10c0-3.5 2.5-4.5 2.5-9s-2.8-7-2-12z")}<path d="M17 4.5L24 1.6M24 1.6c-1.8 3.2-5.5 4.2-8.4 2.6 1.4-2.7 5-4 8.4-2.6z" fill="#e91e63" stroke="#e91e63" stroke-width=".8"/><path d="M8 28.5h16" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    sour:    tumbler("#e9b44c",`<path d="M8.4 12.6h15.2l-.2 2.6H8.6z" fill="#fffaf0"/>`)+lime(22.5,10.5,"#ffd54f"),
+    cream:   tumbler("#6b3e22",`<path d="M8.4 12.4h15.2l-.3 3.6H8.7z" fill="#f4ead6"/>`+ice(11,18)),
+    mocktail:highball("#ff7a9c",ice(12,14)+`<path d="M18 9c1.5-3 4.5-3.6 6-3-1 2.6-3.6 4-6 3z" fill="#43a047"/>`+straw(13,3,15,22,"#ffffff")),
+    gintonic:`<path d="M8.6 10.5h14.8c0 5.6-3.3 8.5-7.4 8.5s-7.4-2.9-7.4-8.5z" fill="#d7f1ee"/>${bub([[12,13],[15,15.5],[18,12.5],[14,17]])}${lime(19.5,10,"#8bc34a")}<path d="M11 9l3 3" stroke="#6a8f3a" stroke-width="1.2"/>${gl("M8 5h16c.5 9.5-3.2 14.8-8 14.8S7.5 14.5 8 5z")}<path d="M16 19.8v8.2M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    ldCola:  highball("#4a2414",ice(12,12)+ice(16,16)+lime(20,8)),
+    ldBull:  highball("#f5cf2e",ice(12,12)+ice(16,17)),
+    ldClear: highball("#e3f1f6",ice(12,12)+ice(16,17)+bub([[13,22],[17,24],[15,25.5]])+lime(20,8,"#ffd54f")),
+    shot:    `<path d="M11.3 14h9.4l-.9 12.5h-7.6z" fill="#d7372f"/>${gl("M10 9h12l-1.4 19h-9.2z")}`,
+    tequila: `<path d="M11.3 14h9.4l-.9 12.5h-7.6z" fill="#f0c340"/>${gl("M10 9h12l-1.4 19h-9.2z")}<path d="M10.2 9h11.6" stroke="#fff" stroke-width="2" stroke-dasharray="1 1.2"/><path d="M20 10.5l6-6.5 1.5 6z" fill="#8bc34a" stroke="#e8f5c8" stroke-width=".8"/>`,
+    whisky:  tumbler("#c8781e",ice(11,16)+ice(15.5,18.5)),
+    liqueur: `<path d="M11.4 9h9.2c0 4.3-2 6.5-4.6 6.5s-4.6-2.2-4.6-6.5z" fill="#7b3f1a"/>${gl("M10.5 6h11c.4 7.2-2.2 10.8-5.5 10.8S10.1 13.2 10.5 6z")}<path d="M16 16.8v10.7M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    port:    `<path d="M11.4 9h9.2c0 4.3-2 6.5-4.6 6.5s-4.6-2.2-4.6-6.5z" fill="#6d0f22"/>${gl("M10.5 6h11c.4 7.2-2.2 10.8-5.5 10.8S10.1 13.2 10.5 6z")}<path d="M16 16.8v10.7M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    coffee:  `<path d="M9 15h12v5a6 6 0 0 1-12 0z" fill="#f4ead2"/><path d="M10.2 15.8h9.6v2H10.2z" fill="#5a3214"/><path d="M21 16.5h1.5a2.5 2.5 0 0 1 0 5H21" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M6 27h18" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/><path d="M13 12c-1-1.5 1-2.5 0-4M17 12c-1-1.5 1-2.5 0-4" stroke="#bfb3a0" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+    cappu:   `<path d="M7.5 12h15v6.5a7.5 7.5 0 0 1-15 0z" fill="#f4ead2"/><ellipse cx="15" cy="12.8" rx="6.8" ry="1.6" fill="#c69462"/><path d="M15 14.4c-1-1.4-3-.4-1.6 1.2L15 17l1.6-1.4c1.4-1.6-.6-2.6-1.6-1.2z" fill="#fffaf0"/><path d="M22.5 14h1.5a3 3 0 0 1 0 6h-1.8" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M5 28h20" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/>`,
+    tea:     `<path d="M7.5 12h15v6.5a7.5 7.5 0 0 1-15 0z" fill="#f4ead2"/><ellipse cx="15" cy="12.8" rx="6.8" ry="1.5" fill="#b5651d"/><path d="M13 12.5V5.5" stroke="#bfb3a0" stroke-width=".9"/><rect x="11" y="16" width="4" height="4.5" rx=".6" fill="#4caf50"/><path d="M13 12.5v3.5" stroke="#bfb3a0" stroke-width=".9"/><path d="M22.5 14h1.5a3 3 0 0 1 0 6h-1.8" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M5 28h20" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/>`,
+    cola:    `<path d="M14 3h4v4c2.6 1.8 3 4 2 7 1.6 3 1.6 7 .6 10.5L20 28.5h-8l-.6-4C10.4 21 10.4 17 12 14c-1-3-.6-5.2 2-7z" fill="#3a1a0e" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="5" fill="#d71920"/><path d="M12 17.6c2-1.2 4.5 1 8-.6" stroke="#fff" stroke-width=".9" fill="none"/><rect x="13.6" y="1.8" width="4.8" height="2" rx=".6" fill="#d71920"/>`,
+    colaZero:`<path d="M14 3h4v4c2.6 1.8 3 4 2 7 1.6 3 1.6 7 .6 10.5L20 28.5h-8l-.6-4C10.4 21 10.4 17 12 14c-1-3-.6-5.2 2-7z" fill="#3a1a0e" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="5" fill="#0d0d0d" stroke="#d71920" stroke-width=".8"/><path d="M12 17.6c2-1.2 4.5 1 8-.6" stroke="#d71920" stroke-width=".9" fill="none"/><rect x="13.6" y="1.8" width="4.8" height="2" rx=".6" fill="#111"/>`,
+    water:   `<path d="M13.5 3h5v3.5c2.5 1 3.5 3 3.5 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27V12c0-2.5 1-4.5 3.5-5.5z" fill="#9fd3f5" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="6" fill="#1e6fb8"/><path d="M16 16.2c1.3 1.6 1.6 2.4 0 3.6-1.6-1.2-1.3-2-0-3.6z" fill="#fff"/><rect x="13.2" y="1.8" width="5.6" height="2.2" rx=".6" fill="#1e6fb8"/>`,
+    juice:   highball("#f7a531",lime(20,8,"#ff9800")+bub([[13,16],[16,21]])),
+    tonic:   `<path d="M14 3.5h4v6c2.4 1.4 3 3 3 5.5v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 11 27V15c0-2.5.6-4.1 3-5.5z" fill="#cdeee8" stroke="${G}" stroke-width="1.2"/><rect x="11.6" y="16" width="8.8" height="6" fill="#20315c"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#c9a24a"/>`,
+    redbull: `<rect x="10.5" y="4.5" width="11" height="23" rx="2" fill="#c8ccd4" stroke="${G}" stroke-width="1.2"/><path d="M10.5 4.5h11v11.5h-11z" fill="#1d3c8f"/><circle cx="16" cy="19.5" r="2.4" fill="#f5c400"/><path d="M12 22.5l2.5-1.5 1.5 1 1.5-1 2.5 1.5" stroke="#d71920" stroke-width="1.3" fill="none"/>`,
+    cigar:   `<g transform="rotate(-30 16 16)"><rect x="3" y="13" width="22" height="6" rx="3" fill="#8a5a2b"/><rect x="17" y="12.6" width="3.4" height="6.8" fill="#c9302c"/><rect x="17.6" y="12.6" width="2.2" height="6.8" fill="#e5b94e"/><rect x="24" y="13" width="4" height="6" rx="2" fill="#bdbdbd"/><circle cx="28.2" cy="16" r="1.4" fill="#ff7043"/></g>`,
+    misc:    `<path d="M16 5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L16 21.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#d0a857"/>`,
+  };
+  return S;
+})();
+function iconKey(p){
+  const n=((p&&p.name)||"").toLowerCase(), c=((p&&p.cat)||"").toLowerCase(), d=((p&&p.desc)||"").toLowerCase(), all=n+" "+d;
+  if(/zigarr|cigar/.test(c+" "+n)) return "cigar";
+  if(/zero/.test(n)) return "colaZero";
+  if(/red ?bull/.test(n) && !/vodka|wodka/.test(n)) return "redbull";
+  if(/^(coca )?cola\b|^coke/.test(n)) return "cola";
+  if(/wasser|black forest/.test(n)) return "water";
+  if(/thomas henry|tonic water|bitter lemon|ginger ale/.test(n)) return "tonic";
+  if(/saft|schorle 0|^schorle/.test(n) && /alkoholfrei/.test(c)) return "juice";
+  if(/tee\b|^tee/.test(n) && /kaffee|tee|warm/.test(c)) return "tea";
+  if(/cappuccino|latte|baileys|kahl/.test(n) && /kaffee/.test(c)) return "cappu";
+  if(/kaffee/.test(c)) return "coffee";
+  if(/bier/.test(c)){
+    if(/guinness|stout|dunkel/.test(n)) return "stout";
+    if(/wei(ß|ss)bier|weizen/.test(n)) return "weizen";
+    if(/kranz/.test(n)) return "kranz";
+    if(/fun|alkoholfrei|0,0/.test(all)) return "alkfrei";
+    if(/flasche/.test(d) || /beck|desperados|corona|flasche/.test(n)) return /desperados|corona/.test(n)?"bottleB":"bottle";
+    if(/0,5|halbe|gro(ß|ss)|maß/.test(all)) return "beerL";
+    return "beerS";
+  }
+  if(/wein|sekt/.test(c) || /wein|sekt|prosecco/.test(n)){
+    if(/schorle/.test(n)) return "schorle";
+    if(/spritz/.test(n)) return "spritz";
+    if(/sekt|prosecco|spumante|champ/.test(n)) return "sekt";
+    if(/rot/.test(n)) return "wineRed";
+    return "wineWh";
+  }
+  if(/spritz|aperol(?! sour)|campari/.test(n)) return "spritz";
+  if(/martini bianco|vermouth/.test(n)) return "wineWh";
+  if(/pastis|ouzo(?!.*red)/.test(n) && !/shoot/.test(c)) return "liqueur";
+  if(/gin ?& ?tonic|gin tonic/.test(c+" "+n) || (/gin/.test(c) )) return "gintonic";
+  if(/sour/.test(c+" "+n)) return "sour";
+  if(/mocktail|virgin/.test(c+" "+n)) return "mocktail";
+  if(/\bbull\b/.test(n)) return "ldBull";
+  if(/\bcola\b|cuba|\bjack|long island/.test(n)) return "ldCola";
+  if(/longdrink/.test(c+" "+n) || /lemon|skinny/.test(n)) return "ldClear";
+  if(/white russian|baileys|sahne/.test(all)) return "cream";
+  if(/cocktail|dinner/.test(c)){
+    if(/martini|manhattan|negroni|cosmo|margarita|spider/.test(n)) return "martini";
+    if(/pi(ñ|n)a|colada|mai tai|planter|jamaica|sex on|swimming|tiki|zombie|prince|mer du|gringo|twister|fog cutter/.test(n)) return "tiki";
+    if(/french/.test(n)) return "sekt";
+    return "highball";
+  }
+  if(/shoot|shot/.test(c) || /kurze|shot/.test(n)) return "shot";
+  if(/tequila|mezcal|mescal/.test(c+" "+n)) return "tequila";
+  if(/whisk/.test(c+" "+n)) return "whisky";
+  if(/port/.test(n+" "+d)) return "port";
+  if(/rum|brandy|cognac/.test(c+" "+n+" "+d)) return "whisky";
+  if(/bitters|likör|amaro|sambuca|j(ä|a)ger|averna|ramazzotti|amaretto|frangelico|drambuie/.test(c+" "+n+" "+d)) return "liqueur";
+  return "misc";
+}
+const drinkIcon=(p,cls="pi")=>`<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 32 32">${IC[iconKey(p)]||IC.misc}</svg></span>`;
+
+/* =========================================================
    Karte / Favoriten
    ========================================================= */
 const prod = id => V.menu.find(m=>m.id===id);
@@ -805,7 +965,7 @@ const lineItem = (t,id) => t.meta[id] || prod(id) || {name:id,price:0};
 function refresh(){ computeView(); renderAll(); }
 function renderAll(){
   if(!V) return;
-  renderFloor();
+  renderFloor(); renderRecent();
   if(cur){ if(!T()){ closeTab(); toast("Deckel wurde auf einem anderen Gerät geschlossen",false); } else renderTab(); }
 }
 const kpiVal={sum:"",paid:""}; let kpiShow=false, kpiTimer=null;
@@ -827,7 +987,7 @@ function renderFloor(){
     tabs.forEach(t=>{
       const n=Object.values(t.items).reduce((s,q)=>s+q,0);
       const b=document.createElement("button"); b.className="chip"+(t.id===pulseTab?" pulse":""); b.dataset.tab=t.id;
-      b.innerHTML=`<span class="n">${esc(t.name)}</span><span class="s num">${eur(tabTotal(t))}</span><span class="t">${n} Getränk${n===1?"":"e"} · seit ${timeStr(t.opened)}</span>`;
+      b.innerHTML=`<span class="n">${esc(t.name)}</span><span class="s num">${eur(tabTotal(t))}</span><span class="t">${n} Getränk${n===1?"":"e"} · seit ${timeStr(t.opened)}${(t.log||[]).length?` · <span class="ago">zuletzt ${agoStr(t.log[t.log.length-1].at).replace("vor ","")}</span>`:""}</span>`;
       b.onclick=()=>openTab(t.id); box.appendChild(b);
     });
     const add=document.createElement("button"); add.className="add"; add.textContent="+"; add.setAttribute("aria-label","Neuer Gast "+a.name);
@@ -882,7 +1042,7 @@ let cur=null, curCat="★", undoStack=[], sessAdd=0, pulseTab=null, combo={id:nu
 const buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
 const T = () => V && V.tabs.find(t=>t.id===cur);
 
-function openTab(id){ sessAdd=0; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
+function openTab(id){ sessAdd=0; histOpen=false; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
 function closeTab(){ cur=null; $("#sheet").classList.remove("open"); hideToast(); if(V) renderFloor(); }
 $("#btnBack").onclick=closeTab;
 let okBusy=false, fxTimer=null;
@@ -906,11 +1066,53 @@ $("#btnOk").onclick=()=>{
     pulseTab=t.id; closeTab(); okBusy=false; setTimeout(()=>{ pulseTab=null; },1700); });
 };
 
+/* ---------- Verlauf: wer hat wann was boniert ---------- */
+function agoStr(at){
+  const m=Math.floor((Date.now()-at)/60000);
+  if(m<1) return "gerade eben"; if(m<60) return `vor ${m} Min`;
+  const h=Math.floor(m/60), r=m%60; return `vor ${h} Std${r?` ${r} Min`:""}`;
+}
+const isPendingOp = op => pending.some(o=>o.id===op);
+function logEntries(tabs){
+  const out=[];
+  tabs.forEach(t=>(t.log||[]).forEach(e=>out.push({...e, tab:t})));
+  return out.sort((a,b)=>b.at-a.at);
+}
+function logRow(e,withTab){
+  const t=e.tab, p=(t.meta&&t.meta[e.item])||prod(e.item)||{name:e.item}, neg=e.d<0;
+  const what=`${neg?"−":""}${Math.abs(e.d)}× ${p.name}`;
+  const st=isPendingOp(e.op)?`<span class="st wait">⏳ wird gespeichert</span>`:`<span class="st ok">✓</span>`;
+  const meta=(withTab?`${esc(t.name)} · ${esc(areaName(t.area))}`:"")+(e.by?`${withTab?" · ":""}${esc(e.by)}`:"")+(e.from?` · von ${esc(e.from)}`:"")+(neg?" · zurückgenommen":"");
+  return `<button class="lg${neg?" neg":""}${Date.now()-e.at<120000?" fresh":""}" data-tab="${esc(t.id)}">${drinkIcon({...p,cat:p.cat||(prod(e.item)||{}).cat})}
+    <span class="lgw">${esc(what)}${st}</span><span class="lgm">${meta||"&nbsp;"}</span>
+    <span class="lgt"><b>${timeStr(e.at)}</b>${agoStr(e.at)}</span></button>`;
+}
+function renderRecent(){
+  const box=$("#recent"); if(!box||!V) return;
+  const L=logEntries(V.tabs);
+  if(!L.length){ box.hidden=true; box.classList.remove("open"); return; }
+  box.hidden=false;
+  const e=L[0], t=e.tab, p=(t.meta&&t.meta[e.item])||prod(e.item)||{name:e.item};
+  $("#rPill").innerHTML=`${drinkIcon({...p,cat:p.cat||(prod(e.item)||{}).cat})}<span class="rt"><span class="rlbl">Zuletzt boniert ${isPendingOp(e.op)?"· ⏳":"· ✓"}</span>
+    <b>${e.d<0?"−":""}${Math.abs(e.d)}× ${esc(p.name)} → ${esc(t.name)}</b><small>${esc(areaName(t.area))}${e.by?" · "+esc(e.by):""} · ${timeStr(e.at)} · ${agoStr(e.at)}</small></span>`;
+  $("#rList").innerHTML=`<h4>Zuletzt boniert <small>alle offenen Deckel</small></h4>`+L.slice(0,25).map(x=>logRow(x,true)).join("");
+  $$("#rList .lg").forEach(b=>b.onclick=()=>{ box.classList.remove("open"); openTab(b.dataset.tab); });
+}
+$("#rPill").onclick=()=>{ $("#recent").classList.toggle("open"); };
+document.addEventListener("click",e=>{ const r=$("#recent"); if(r && r.classList.contains("open") && !r.contains(e.target)) r.classList.remove("open"); });
+let histOpen=false;
+$("#btnHist").onclick=()=>{ histOpen=!histOpen; renderLines(); };
+function renderHist(t){
+  const L=logEntries([t]);
+  $("#lines").innerHTML=`<div class="hist">${L.length?L.map(x=>logRow(x,false)).join(""):`<div class="empty">Noch nichts boniert.</div>`}</div>`;
+}
+
 function renderTab(){
   const t=T(); if(!t) return;
   $("#gName").textContent=t.name;
   $("#gMeta").textContent=`${areaName(t.area)} · seit ${timeStr(t.opened)}${t.staff?" · "+t.staff:""}`;
-  $("#bMeta").textContent=`${t.name} · ${areaName(t.area)}`;
+  const lastE=(t.log||[])[(t.log||[]).length-1];
+  $("#bMeta").textContent=`${t.name} · ${areaName(t.area)}`+(lastE?` · zuletzt ${timeStr(lastE.at)} (${agoStr(lastE.at)})`:"");
   renderCats(); renderGrid(); renderLines();
 }
 function renderCats(){
@@ -923,7 +1125,7 @@ function prodBtn(p,t,fav){
   const q=t.items[p.id]||0;
   const sub=fav?p.cat:(p.desc||"").split(",").slice(0,3).join(",");
   return `<button class="prod${fav?" fav":""}" data-id="${esc(p.id)}">${q?`<span class="badge num">${q}</span>`:""}
-    <span class="pn">${esc(p.name)}</span><span class="pm"><span>${esc(sub)}</span><span class="pp num">${eur(p.price)}</span></span></button>`;
+    <span class="ph">${drinkIcon(p)}<span class="pn">${esc(p.name)}</span></span><span class="pm"><span>${esc(sub)}</span><span class="pp num">${eur(p.price)}</span></span></button>`;
 }
 function renderGrid(){
   const t=T(), g=$("#grid"), q=$("#q").value.trim().toLowerCase();
@@ -952,9 +1154,11 @@ function tallyHtml(n){
 }
 function renderLines(){
   const t=T(), L=$("#lines"), ids=Object.keys(t.items);
+  $("#btnHist").classList.toggle("on",histOpen); $("#btnHist").textContent=histOpen?"← Deckel":"🕒 Verlauf";
+  if(histOpen){ renderHist(t); $("#bTotal").textContent=eur(tabTotal(t)); $("#btnPay").disabled=!ids.length; $("#btnDrop").textContent=ids.length?"Löschen":"Schließen"; return; }
   if(!ids.length) L.innerHTML=`<div class="empty">Noch leer.<br>Links antippen – jeder Tipp ist ein Strich.</div>`;
   else L.innerHTML=ids.map(id=>{ const p=lineItem(t,id), q=t.items[id];
-    return `<div class="line"><div class="ln">${esc(p.name)}</div>
+    return `<div class="line"><div class="ln">${drinkIcon({...p,cat:p.cat||(prod(id)||{}).cat})}<span>${esc(p.name)}</span></div>
       <div class="ctl"><button class="step" data-m="${esc(id)}">−</button><span class="qty num">${q}</span><button class="step plus" data-p="${esc(id)}">+</button></div>
       <div class="lt">${tallyHtml(q)}<span class="num">à ${eur(p.price)} = <b>${eur(p.price*q)}</b></span></div></div>`; }).join("");
   L.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>addItem(b.dataset.m,-1));
@@ -1913,7 +2117,7 @@ if(base) refresh();
 if(!DEMO && !pin) showLogin();
 else if(!staff) staffDialog();
 sync();
-setInterval(()=>{ if(V && !cur) renderFloor(); },60000);
+setInterval(()=>{ if(!V) return; if(!cur){ renderFloor(); renderRecent(); } else if(histOpen) renderLines(); else { const t=T(); if(t) renderTab(); } },30000);
 </script>
 </body>
 </html>

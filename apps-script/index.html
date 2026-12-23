@@ -405,6 +405,44 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
   .billfoot{padding:8px 12px 12px}.total{margin-bottom:8px}.total b{font-size:26px}
   .abtn{padding:9px 4px}.abtn.pay{padding:12px;font-size:16px}
 }
+/* Getränke-Symbole */
+.pi{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#120d0a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.pi svg{width:30px;height:30px;display:block}
+.prod .ph{display:flex;align-items:center;gap:9px;padding-right:22px}
+.line .ln{display:flex;align-items:center;gap:8px}
+.line .ln .pi{width:30px;height:30px;border-radius:8px}.line .ln .pi svg{width:25px;height:25px}
+/* Zuletzt boniert (links unten) */
+.recent{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:15;max-width:min(430px,calc(100vw - 120px))}
+.sheet.open ~ .recent{display:none}
+.recent .rpill{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(28,21,15,.96);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:left;color:var(--ink);width:100%}
+.recent .rpill .rt{display:flex;flex-direction:column;min-width:0}
+.recent .rpill b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .rpill small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .rlbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.recent .rlist{display:none;margin-bottom:8px;max-height:min(62vh,560px);overflow:auto;border-radius:16px;background:rgba(28,21,15,.98);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.recent.open .rlist{display:block}
+.rlist h4{margin:0;padding:12px 14px 6px;font-family:var(--serif);font-size:20px;color:var(--gold2);display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-transform:none;letter-spacing:0}
+.rlist h4 small{font-family:var(--sans);font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0}
+.lg{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px 14px;border-top:1px solid #33261b;text-align:left;width:100%;color:var(--ink);background:none}
+.lg .lgw{font-size:15px;font-weight:600;line-height:1.15}
+.lg .lgm{grid-column:2;font-size:12px;color:var(--muted)}
+.lg .lgt{grid-row:1/3;grid-column:3;text-align:right;font-size:12px;color:var(--muted);line-height:1.3}
+.lg .lgt b{display:block;font-size:14px;color:var(--ink)}
+.lg .pi{grid-row:1/3}
+.lg.neg .lgw{color:#ff9b8f;text-decoration:line-through}
+.lg.fresh{background:rgba(111,154,91,.14)}
+.st{font-size:11px;font-weight:700;margin-left:6px}
+.st.ok{color:#8fcf7a}.st.wait{color:#f0c060}
+/* Verlauf im Deckel */
+.billhead .hbtn2{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:10px;border:1px solid #b9a586;background:#f3e8d2;color:#5a4632;font-size:13px;font-weight:600}
+.billhead .hbtn2.on{background:#5a4632;color:#f3e8d2}
+.hist .lg{border-top:1px dotted #c8b598;color:#2b1f15}
+.hist .lg .lgm,.hist .lg .lgt{color:#7a6650}.hist .lg .lgt b{color:#2b1f15}
+.hist .lg.fresh{background:rgba(111,154,91,.18)}
+.hist .lg.neg .lgw{color:#a8322a}
+.chip .t .ago{color:var(--gold)}
+.recent.open{z-index:30}
+@media (max-width:700px){ main{padding-bottom:92px} .recent.open{max-width:none;right:max(14px,env(safe-area-inset-right))} }
 </style>
 </head>
 <body>
@@ -436,7 +474,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
       <div class="grid" id="grid"></div>
     </div>
     <aside class="bill">
-      <div class="billhead"><div class="fr">Deckel</div><small id="bMeta"></small></div>
+      <div class="billhead"><div class="fr">Deckel</div><small id="bMeta"></small><button class="hbtn2" id="btnHist">🕒 Verlauf</button></div>
       <div class="lines" id="lines"></div>
       <div class="billfoot">
         <div class="total"><span>Summe</span><b class="num" id="bTotal">0,00 €</b></div>
@@ -453,6 +491,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
 </section>
 
 <button class="micfab" id="btnMic" aria-label="Spracheingabe">🎤</button>
+<div class="recent" id="recent" hidden><div class="rlist" id="rList"></div><button class="rpill" id="rPill"></button></div>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="okfx" id="okfx" aria-live="polite"><div class="okcard">
   <div class="okwrap"><img class="okface" id="okFace" alt=""><div class="okburst" id="okBurst"></div><svg class="okcircle" viewBox="0 0 120 120"><circle class="okring" cx="60" cy="60" r="52"/><path class="okcheck" d="M36 62 l16 16 l32 -34"/></svg></div>
@@ -546,7 +585,7 @@ async function sync(){
     let changed=batch.length>0;
     if(res.state){ if(JSON.stringify(res.state)!==JSON.stringify(base)){ base=res.state; LS.set("pd-base",base); changed=true; } }
     rev=res.rev; LS.set("pd-rev",rev); fails=0; setStatus("ok");
-    if(changed) refresh();
+    if(changed) refresh(); else if(batch.length===0 && V) renderRecent();
   }catch(e){ fails++; setStatus("off"); console.warn(e); }
   finally{
     inflight=false;
@@ -602,6 +641,116 @@ $("#btnStaff").onclick=staffDialog;
 $("#kSumBox").onclick=kpiReveal; $("#kPaidBox").onclick=kpiReveal;
 
 /* =========================================================
+   Getränke-Symbole (kleine Bildchen, damit man beim Tippen nicht lesen muss)
+   ========================================================= */
+const IC=(()=>{
+  const G='#efe7d4';                       // Glas-Umriss
+  const gl=(d,fill)=>`<path d="${d}" fill="${fill||"none"}" stroke="${G}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const ice=(x,y)=>`<rect x="${x}" y="${y}" width="4.5" height="4.5" rx="1" fill="#ffffff" opacity=".75"/>`;
+  const bub=(pts)=>pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r||.8}" fill="#fff" opacity=".8"/>`).join("");
+  const lime=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c||"#8bc34a"}" stroke="#e8f5c8" stroke-width="1"/><path d="M${x-2.4} ${y}h4.8M${x} ${y-2.4}v4.8" stroke="#e8f5c8" stroke-width=".7"/>`;
+  const straw=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c||"#ff5a5a"}" stroke-width="1.8" stroke-linecap="round"/>`;
+  const stem=`<path d="M16 21v7M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`;
+  const highball=(liq,extra)=>`<path d="M10 9h12l-1 19H11z" fill="${liq}"/>${extra||""}${gl("M9.5 5h13l-1.4 23.5h-10.2z")}`;
+  const tumbler=(liq,extra)=>`<path d="M8.6 15h14.8l-.9 12H9.5z" fill="${liq}"/>${extra||""}${gl("M7.5 10h17l-1.6 18H9.1z")}`;
+  const S={
+    beerS:   `<path d="M11.2 11h9.6l-.6 16.5h-8.4z" fill="#f2a516"/><path d="M11 7.5h10l-.2 3.6h-9.6z" fill="#fffbea"/>${bub([[14,16],[17,20],[15,24]])}${gl("M10.5 5.5h11l-1 22.5h-9z")}`,
+    beerL:   `<path d="M8.5 11h13v15.5a1.5 1.5 0 0 1-1.5 1.5h-10a1.5 1.5 0 0 1-1.5-1.5z" fill="#f2a516"/><path d="M8.3 6.5h13.4v4.6H8.3z" fill="#fffbea"/>${bub([[12,16],[17,19],[13,23],[18,24]])}${gl("M7.5 5h15v21.5a2.5 2.5 0 0 1-2.5 2.5h-10a2.5 2.5 0 0 1-2.5-2.5z")}<path d="M22.5 10h2.5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-2.5" fill="none" stroke="${G}" stroke-width="1.8"/>`,
+    weizen:  `<path d="M12 10.5h8c.3 4-1.6 6.4-1.6 10 0 3 .8 5 1 7.5h-6.8c.2-2.5 1-4.5 1-7.5 0-3.6-1.9-6-1.6-10z" fill="#f6b531"/><path d="M11.6 6.5h8.8l-.3 4h-8.2z" fill="#fffbea"/>${gl("M11 4.5h10c.6 5-1.8 8-1.8 12 0 3.6 1 7 1.3 11.5h-9c.3-4.5 1.3-7.9 1.3-11.5 0-4-2.4-7-1.8-12z")}`,
+    bottle:  `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#3f7d3a" stroke="${G}" stroke-width="1.3"/><rect x="11" y="16" width="10" height="6.5" rx="1" fill="#f4ead2"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#d9b44a"/>`,
+    bottleB: `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#7a4a1c" stroke="${G}" stroke-width="1.3"/><rect x="11" y="16" width="10" height="6.5" rx="1" fill="#f4ead2"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#d9b44a"/>`,
+    alkfrei: `<path d="M14 3.5h4v5.5c3 1.6 4 3.5 4 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27.5v-12c0-3 1-4.9 4-6.5z" fill="#3f7d3a" stroke="${G}" stroke-width="1.3"/><rect x="10.8" y="15.5" width="10.4" height="8" rx="1" fill="#f4ead2"/><text x="16" y="22" font-size="6.2" font-weight="700" text-anchor="middle" fill="#2e6b2a" font-family="Arial">0,0</text>`,
+    stout:   `<path d="M10 9.5h12l-1.1 18.5h-9.8z" fill="#2b170c"/><path d="M9.8 6.3h12.4l-.2 3.4H10z" fill="#f3e2bf"/>${gl("M9.2 5h13.6l-1.3 23.5H10.5z")}`,
+    kranz:   `<g transform="translate(0 2)">${[[6],[13],[20]].map(([x])=>`<path d="M${x+.6} 10h5.8l-.4 14h-5z" fill="#f2a516"/><path d="M${x+.5} 7.5h6v2.6h-6z" fill="#fffbea"/><path d="M${x} 6h7l-.6 18.5h-5.8z" fill="none" stroke="${G}" stroke-width="1.2"/>`).join("")}<path d="M4 25.5h24" stroke="#c98a3a" stroke-width="2.4" stroke-linecap="round"/></g>`,
+    wineRed: `<path d="M10.2 9.5h11.6c0 5.5-2.4 8.5-5.8 8.5s-5.8-3-5.8-8.5z" fill="#8e1b2c"/>${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    wineWh:  `<path d="M10.2 9.5h11.6c0 5.5-2.4 8.5-5.8 8.5s-5.8-3-5.8-8.5z" fill="#f1dc8a"/>${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    schorle: `<path d="M10.2 8h11.6c0 6.5-2.4 10-5.8 10s-5.8-3.5-5.8-10z" fill="#f6efc4"/>${bub([[13.5,11],[17,13.5],[15,15.5],[18.5,10.5]])}${gl("M9.5 4h13c.6 9-2.8 14.5-6.5 14.5S8.9 13 9.5 4z")}${stem}`,
+    sekt:    `<path d="M13.4 7.5h5.2l-.4 10a2.2 2.2 0 0 1-4.4 0z" fill="#f3d76a"/>${bub([[15.4,11],[16.6,14],[15.6,16.5]])}${gl("M12.8 3h6.4l-.5 15a2.7 2.7 0 0 1-5.4 0z")}<path d="M16 20.5v7.5M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    spritz:  `<path d="M8.6 10.5h14.8c0 5.6-3.3 8.5-7.4 8.5s-7.4-2.9-7.4-8.5z" fill="#f26b1d"/>${ice(11,11)}${lime(20.5,9.5,"#ff9f1c")}${gl("M8 5h16c.5 9.5-3.2 14.8-8 14.8S7.5 14.5 8 5z")}<path d="M16 19.8v8.2M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    martini: `<path d="M8.7 7.5h14.6L16 15.6z" fill="#e85a71"/><circle cx="18.5" cy="9.5" r="1.8" fill="#9ccc65"/><path d="M18.5 9.5L22 4" stroke="#c8a27a" stroke-width=".9"/>${gl("M6.5 5h19L16 16.5z")}<path d="M16 16.5v11.5M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    highball:highball("#a5d66b",ice(12,13)+ice(16,18)+`<path d="M12.5 10.5c2-1 3.5 0 5-1.5" stroke="#2e7d32" stroke-width="1.6" fill="none"/>`+straw(19,3,17,22,"#2e9e4f")),
+    tiki:    `<path d="M11.2 9.5h9.6c.4 3.5-1.6 5-1.6 8.5 0 2.8 2 4.2 2 7H10.8c0-2.8 2-4.2 2-7 0-3.5-2-5-1.6-8.5z" fill="#ffb627"/><path d="M11 21h10l-.3 4H11.3z" fill="#ff5f3d"/>${gl("M10.5 5h11c.8 5-2 7.5-2 12s2.5 5.5 2.5 9H10c0-3.5 2.5-4.5 2.5-9s-2.8-7-2-12z")}<path d="M17 4.5L24 1.6M24 1.6c-1.8 3.2-5.5 4.2-8.4 2.6 1.4-2.7 5-4 8.4-2.6z" fill="#e91e63" stroke="#e91e63" stroke-width=".8"/><path d="M8 28.5h16" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    sour:    tumbler("#e9b44c",`<path d="M8.4 12.6h15.2l-.2 2.6H8.6z" fill="#fffaf0"/>`)+lime(22.5,10.5,"#ffd54f"),
+    cream:   tumbler("#6b3e22",`<path d="M8.4 12.4h15.2l-.3 3.6H8.7z" fill="#f4ead6"/>`+ice(11,18)),
+    mocktail:highball("#ff7a9c",ice(12,14)+`<path d="M18 9c1.5-3 4.5-3.6 6-3-1 2.6-3.6 4-6 3z" fill="#43a047"/>`+straw(13,3,15,22,"#ffffff")),
+    gintonic:`<path d="M8.6 10.5h14.8c0 5.6-3.3 8.5-7.4 8.5s-7.4-2.9-7.4-8.5z" fill="#d7f1ee"/>${bub([[12,13],[15,15.5],[18,12.5],[14,17]])}${lime(19.5,10,"#8bc34a")}<path d="M11 9l3 3" stroke="#6a8f3a" stroke-width="1.2"/>${gl("M8 5h16c.5 9.5-3.2 14.8-8 14.8S7.5 14.5 8 5z")}<path d="M16 19.8v8.2M11.5 28h9" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    ldCola:  highball("#4a2414",ice(12,12)+ice(16,16)+lime(20,8)),
+    ldBull:  highball("#f5cf2e",ice(12,12)+ice(16,17)),
+    ldClear: highball("#e3f1f6",ice(12,12)+ice(16,17)+bub([[13,22],[17,24],[15,25.5]])+lime(20,8,"#ffd54f")),
+    shot:    `<path d="M11.3 14h9.4l-.9 12.5h-7.6z" fill="#d7372f"/>${gl("M10 9h12l-1.4 19h-9.2z")}`,
+    tequila: `<path d="M11.3 14h9.4l-.9 12.5h-7.6z" fill="#f0c340"/>${gl("M10 9h12l-1.4 19h-9.2z")}<path d="M10.2 9h11.6" stroke="#fff" stroke-width="2" stroke-dasharray="1 1.2"/><path d="M20 10.5l6-6.5 1.5 6z" fill="#8bc34a" stroke="#e8f5c8" stroke-width=".8"/>`,
+    whisky:  tumbler("#c8781e",ice(11,16)+ice(15.5,18.5)),
+    liqueur: `<path d="M11.4 9h9.2c0 4.3-2 6.5-4.6 6.5s-4.6-2.2-4.6-6.5z" fill="#7b3f1a"/>${gl("M10.5 6h11c.4 7.2-2.2 10.8-5.5 10.8S10.1 13.2 10.5 6z")}<path d="M16 16.8v10.7M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    port:    `<path d="M11.4 9h9.2c0 4.3-2 6.5-4.6 6.5s-4.6-2.2-4.6-6.5z" fill="#6d0f22"/>${gl("M10.5 6h11c.4 7.2-2.2 10.8-5.5 10.8S10.1 13.2 10.5 6z")}<path d="M16 16.8v10.7M12 28h8" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`,
+    coffee:  `<path d="M9 15h12v5a6 6 0 0 1-12 0z" fill="#f4ead2"/><path d="M10.2 15.8h9.6v2H10.2z" fill="#5a3214"/><path d="M21 16.5h1.5a2.5 2.5 0 0 1 0 5H21" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M6 27h18" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/><path d="M13 12c-1-1.5 1-2.5 0-4M17 12c-1-1.5 1-2.5 0-4" stroke="#bfb3a0" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+    cappu:   `<path d="M7.5 12h15v6.5a7.5 7.5 0 0 1-15 0z" fill="#f4ead2"/><ellipse cx="15" cy="12.8" rx="6.8" ry="1.6" fill="#c69462"/><path d="M15 14.4c-1-1.4-3-.4-1.6 1.2L15 17l1.6-1.4c1.4-1.6-.6-2.6-1.6-1.2z" fill="#fffaf0"/><path d="M22.5 14h1.5a3 3 0 0 1 0 6h-1.8" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M5 28h20" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/>`,
+    tea:     `<path d="M7.5 12h15v6.5a7.5 7.5 0 0 1-15 0z" fill="#f4ead2"/><ellipse cx="15" cy="12.8" rx="6.8" ry="1.5" fill="#b5651d"/><path d="M13 12.5V5.5" stroke="#bfb3a0" stroke-width=".9"/><rect x="11" y="16" width="4" height="4.5" rx=".6" fill="#4caf50"/><path d="M13 12.5v3.5" stroke="#bfb3a0" stroke-width=".9"/><path d="M22.5 14h1.5a3 3 0 0 1 0 6h-1.8" fill="none" stroke="#f4ead2" stroke-width="1.6"/><path d="M5 28h20" stroke="#f4ead2" stroke-width="2" stroke-linecap="round"/>`,
+    cola:    `<path d="M14 3h4v4c2.6 1.8 3 4 2 7 1.6 3 1.6 7 .6 10.5L20 28.5h-8l-.6-4C10.4 21 10.4 17 12 14c-1-3-.6-5.2 2-7z" fill="#3a1a0e" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="5" fill="#d71920"/><path d="M12 17.6c2-1.2 4.5 1 8-.6" stroke="#fff" stroke-width=".9" fill="none"/><rect x="13.6" y="1.8" width="4.8" height="2" rx=".6" fill="#d71920"/>`,
+    colaZero:`<path d="M14 3h4v4c2.6 1.8 3 4 2 7 1.6 3 1.6 7 .6 10.5L20 28.5h-8l-.6-4C10.4 21 10.4 17 12 14c-1-3-.6-5.2 2-7z" fill="#3a1a0e" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="5" fill="#0d0d0d" stroke="#d71920" stroke-width=".8"/><path d="M12 17.6c2-1.2 4.5 1 8-.6" stroke="#d71920" stroke-width=".9" fill="none"/><rect x="13.6" y="1.8" width="4.8" height="2" rx=".6" fill="#111"/>`,
+    water:   `<path d="M13.5 3h5v3.5c2.5 1 3.5 3 3.5 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27V12c0-2.5 1-4.5 3.5-5.5z" fill="#9fd3f5" stroke="${G}" stroke-width="1.2"/><rect x="10.8" y="15" width="10.4" height="6" fill="#1e6fb8"/><path d="M16 16.2c1.3 1.6 1.6 2.4 0 3.6-1.6-1.2-1.3-2-0-3.6z" fill="#fff"/><rect x="13.2" y="1.8" width="5.6" height="2.2" rx=".6" fill="#1e6fb8"/>`,
+    juice:   highball("#f7a531",lime(20,8,"#ff9800")+bub([[13,16],[16,21]])),
+    tonic:   `<path d="M14 3.5h4v6c2.4 1.4 3 3 3 5.5v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 11 27V15c0-2.5.6-4.1 3-5.5z" fill="#cdeee8" stroke="${G}" stroke-width="1.2"/><rect x="11.6" y="16" width="8.8" height="6" fill="#20315c"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#c9a24a"/>`,
+    redbull: `<rect x="10.5" y="4.5" width="11" height="23" rx="2" fill="#c8ccd4" stroke="${G}" stroke-width="1.2"/><path d="M10.5 4.5h11v11.5h-11z" fill="#1d3c8f"/><circle cx="16" cy="19.5" r="2.4" fill="#f5c400"/><path d="M12 22.5l2.5-1.5 1.5 1 1.5-1 2.5 1.5" stroke="#d71920" stroke-width="1.3" fill="none"/>`,
+    cigar:   `<g transform="rotate(-30 16 16)"><rect x="3" y="13" width="22" height="6" rx="3" fill="#8a5a2b"/><rect x="17" y="12.6" width="3.4" height="6.8" fill="#c9302c"/><rect x="17.6" y="12.6" width="2.2" height="6.8" fill="#e5b94e"/><rect x="24" y="13" width="4" height="6" rx="2" fill="#bdbdbd"/><circle cx="28.2" cy="16" r="1.4" fill="#ff7043"/></g>`,
+    misc:    `<path d="M16 5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L16 21.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#d0a857"/>`,
+  };
+  return S;
+})();
+function iconKey(p){
+  const n=((p&&p.name)||"").toLowerCase(), c=((p&&p.cat)||"").toLowerCase(), d=((p&&p.desc)||"").toLowerCase(), all=n+" "+d;
+  if(/zigarr|cigar/.test(c+" "+n)) return "cigar";
+  if(/zero/.test(n)) return "colaZero";
+  if(/red ?bull/.test(n) && !/vodka|wodka/.test(n)) return "redbull";
+  if(/^(coca )?cola\b|^coke/.test(n)) return "cola";
+  if(/wasser|black forest/.test(n)) return "water";
+  if(/thomas henry|tonic water|bitter lemon|ginger ale/.test(n)) return "tonic";
+  if(/saft|schorle 0|^schorle/.test(n) && /alkoholfrei/.test(c)) return "juice";
+  if(/tee\b|^tee/.test(n) && /kaffee|tee|warm/.test(c)) return "tea";
+  if(/cappuccino|latte|baileys|kahl/.test(n) && /kaffee/.test(c)) return "cappu";
+  if(/kaffee/.test(c)) return "coffee";
+  if(/bier/.test(c)){
+    if(/guinness|stout|dunkel/.test(n)) return "stout";
+    if(/wei(ß|ss)bier|weizen/.test(n)) return "weizen";
+    if(/kranz/.test(n)) return "kranz";
+    if(/fun|alkoholfrei|0,0/.test(all)) return "alkfrei";
+    if(/flasche/.test(d) || /beck|desperados|corona|flasche/.test(n)) return /desperados|corona/.test(n)?"bottleB":"bottle";
+    if(/0,5|halbe|gro(ß|ss)|maß/.test(all)) return "beerL";
+    return "beerS";
+  }
+  if(/wein|sekt/.test(c) || /wein|sekt|prosecco/.test(n)){
+    if(/schorle/.test(n)) return "schorle";
+    if(/spritz/.test(n)) return "spritz";
+    if(/sekt|prosecco|spumante|champ/.test(n)) return "sekt";
+    if(/rot/.test(n)) return "wineRed";
+    return "wineWh";
+  }
+  if(/spritz|aperol(?! sour)|campari/.test(n)) return "spritz";
+  if(/martini bianco|vermouth/.test(n)) return "wineWh";
+  if(/pastis|ouzo(?!.*red)/.test(n) && !/shoot/.test(c)) return "liqueur";
+  if(/gin ?& ?tonic|gin tonic/.test(c+" "+n) || (/gin/.test(c) )) return "gintonic";
+  if(/sour/.test(c+" "+n)) return "sour";
+  if(/mocktail|virgin/.test(c+" "+n)) return "mocktail";
+  if(/\bbull\b/.test(n)) return "ldBull";
+  if(/\bcola\b|cuba|\bjack|long island/.test(n)) return "ldCola";
+  if(/longdrink/.test(c+" "+n) || /lemon|skinny/.test(n)) return "ldClear";
+  if(/white russian|baileys|sahne/.test(all)) return "cream";
+  if(/cocktail|dinner/.test(c)){
+    if(/martini|manhattan|negroni|cosmo|margarita|spider/.test(n)) return "martini";
+    if(/pi(ñ|n)a|colada|mai tai|planter|jamaica|sex on|swimming|tiki|zombie|prince|mer du|gringo|twister|fog cutter/.test(n)) return "tiki";
+    if(/french/.test(n)) return "sekt";
+    return "highball";
+  }
+  if(/shoot|shot/.test(c) || /kurze|shot/.test(n)) return "shot";
+  if(/tequila|mezcal|mescal/.test(c+" "+n)) return "tequila";
+  if(/whisk/.test(c+" "+n)) return "whisky";
+  if(/port/.test(n+" "+d)) return "port";
+  if(/rum|brandy|cognac/.test(c+" "+n+" "+d)) return "whisky";
+  if(/bitters|likör|amaro|sambuca|j(ä|a)ger|averna|ramazzotti|amaretto|frangelico|drambuie/.test(c+" "+n+" "+d)) return "liqueur";
+  return "misc";
+}
+const drinkIcon=(p,cls="pi")=>`<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 32 32">${IC[iconKey(p)]||IC.misc}</svg></span>`;
+
+/* =========================================================
    Karte / Favoriten
    ========================================================= */
 const prod = id => V.menu.find(m=>m.id===id);
@@ -620,7 +769,7 @@ const lineItem = (t,id) => t.meta[id] || prod(id) || {name:id,price:0};
 function refresh(){ computeView(); renderAll(); }
 function renderAll(){
   if(!V) return;
-  renderFloor();
+  renderFloor(); renderRecent();
   if(cur){ if(!T()){ closeTab(); toast("Deckel wurde auf einem anderen Gerät geschlossen",false); } else renderTab(); }
 }
 const kpiVal={sum:"",paid:""}; let kpiShow=false, kpiTimer=null;
@@ -642,7 +791,7 @@ function renderFloor(){
     tabs.forEach(t=>{
       const n=Object.values(t.items).reduce((s,q)=>s+q,0);
       const b=document.createElement("button"); b.className="chip"+(t.id===pulseTab?" pulse":""); b.dataset.tab=t.id;
-      b.innerHTML=`<span class="n">${esc(t.name)}</span><span class="s num">${eur(tabTotal(t))}</span><span class="t">${n} Getränk${n===1?"":"e"} · seit ${timeStr(t.opened)}</span>`;
+      b.innerHTML=`<span class="n">${esc(t.name)}</span><span class="s num">${eur(tabTotal(t))}</span><span class="t">${n} Getränk${n===1?"":"e"} · seit ${timeStr(t.opened)}${(t.log||[]).length?` · <span class="ago">zuletzt ${agoStr(t.log[t.log.length-1].at).replace("vor ","")}</span>`:""}</span>`;
       b.onclick=()=>openTab(t.id); box.appendChild(b);
     });
     const add=document.createElement("button"); add.className="add"; add.textContent="+"; add.setAttribute("aria-label","Neuer Gast "+a.name);
@@ -697,7 +846,7 @@ let cur=null, curCat="★", undoStack=[], sessAdd=0, pulseTab=null, combo={id:nu
 const buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
 const T = () => V && V.tabs.find(t=>t.id===cur);
 
-function openTab(id){ sessAdd=0; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
+function openTab(id){ sessAdd=0; histOpen=false; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
 function closeTab(){ cur=null; $("#sheet").classList.remove("open"); hideToast(); if(V) renderFloor(); }
 $("#btnBack").onclick=closeTab;
 let okBusy=false, fxTimer=null;
@@ -721,11 +870,53 @@ $("#btnOk").onclick=()=>{
     pulseTab=t.id; closeTab(); okBusy=false; setTimeout(()=>{ pulseTab=null; },1700); });
 };
 
+/* ---------- Verlauf: wer hat wann was boniert ---------- */
+function agoStr(at){
+  const m=Math.floor((Date.now()-at)/60000);
+  if(m<1) return "gerade eben"; if(m<60) return `vor ${m} Min`;
+  const h=Math.floor(m/60), r=m%60; return `vor ${h} Std${r?` ${r} Min`:""}`;
+}
+const isPendingOp = op => pending.some(o=>o.id===op);
+function logEntries(tabs){
+  const out=[];
+  tabs.forEach(t=>(t.log||[]).forEach(e=>out.push({...e, tab:t})));
+  return out.sort((a,b)=>b.at-a.at);
+}
+function logRow(e,withTab){
+  const t=e.tab, p=(t.meta&&t.meta[e.item])||prod(e.item)||{name:e.item}, neg=e.d<0;
+  const what=`${neg?"−":""}${Math.abs(e.d)}× ${p.name}`;
+  const st=isPendingOp(e.op)?`<span class="st wait">⏳ wird gespeichert</span>`:`<span class="st ok">✓</span>`;
+  const meta=(withTab?`${esc(t.name)} · ${esc(areaName(t.area))}`:"")+(e.by?`${withTab?" · ":""}${esc(e.by)}`:"")+(e.from?` · von ${esc(e.from)}`:"")+(neg?" · zurückgenommen":"");
+  return `<button class="lg${neg?" neg":""}${Date.now()-e.at<120000?" fresh":""}" data-tab="${esc(t.id)}">${drinkIcon({...p,cat:p.cat||(prod(e.item)||{}).cat})}
+    <span class="lgw">${esc(what)}${st}</span><span class="lgm">${meta||"&nbsp;"}</span>
+    <span class="lgt"><b>${timeStr(e.at)}</b>${agoStr(e.at)}</span></button>`;
+}
+function renderRecent(){
+  const box=$("#recent"); if(!box||!V) return;
+  const L=logEntries(V.tabs);
+  if(!L.length){ box.hidden=true; box.classList.remove("open"); return; }
+  box.hidden=false;
+  const e=L[0], t=e.tab, p=(t.meta&&t.meta[e.item])||prod(e.item)||{name:e.item};
+  $("#rPill").innerHTML=`${drinkIcon({...p,cat:p.cat||(prod(e.item)||{}).cat})}<span class="rt"><span class="rlbl">Zuletzt boniert ${isPendingOp(e.op)?"· ⏳":"· ✓"}</span>
+    <b>${e.d<0?"−":""}${Math.abs(e.d)}× ${esc(p.name)} → ${esc(t.name)}</b><small>${esc(areaName(t.area))}${e.by?" · "+esc(e.by):""} · ${timeStr(e.at)} · ${agoStr(e.at)}</small></span>`;
+  $("#rList").innerHTML=`<h4>Zuletzt boniert <small>alle offenen Deckel</small></h4>`+L.slice(0,25).map(x=>logRow(x,true)).join("");
+  $$("#rList .lg").forEach(b=>b.onclick=()=>{ box.classList.remove("open"); openTab(b.dataset.tab); });
+}
+$("#rPill").onclick=()=>{ $("#recent").classList.toggle("open"); };
+document.addEventListener("click",e=>{ const r=$("#recent"); if(r && r.classList.contains("open") && !r.contains(e.target)) r.classList.remove("open"); });
+let histOpen=false;
+$("#btnHist").onclick=()=>{ histOpen=!histOpen; renderLines(); };
+function renderHist(t){
+  const L=logEntries([t]);
+  $("#lines").innerHTML=`<div class="hist">${L.length?L.map(x=>logRow(x,false)).join(""):`<div class="empty">Noch nichts boniert.</div>`}</div>`;
+}
+
 function renderTab(){
   const t=T(); if(!t) return;
   $("#gName").textContent=t.name;
   $("#gMeta").textContent=`${areaName(t.area)} · seit ${timeStr(t.opened)}${t.staff?" · "+t.staff:""}`;
-  $("#bMeta").textContent=`${t.name} · ${areaName(t.area)}`;
+  const lastE=(t.log||[])[(t.log||[]).length-1];
+  $("#bMeta").textContent=`${t.name} · ${areaName(t.area)}`+(lastE?` · zuletzt ${timeStr(lastE.at)} (${agoStr(lastE.at)})`:"");
   renderCats(); renderGrid(); renderLines();
 }
 function renderCats(){
@@ -738,7 +929,7 @@ function prodBtn(p,t,fav){
   const q=t.items[p.id]||0;
   const sub=fav?p.cat:(p.desc||"").split(",").slice(0,3).join(",");
   return `<button class="prod${fav?" fav":""}" data-id="${esc(p.id)}">${q?`<span class="badge num">${q}</span>`:""}
-    <span class="pn">${esc(p.name)}</span><span class="pm"><span>${esc(sub)}</span><span class="pp num">${eur(p.price)}</span></span></button>`;
+    <span class="ph">${drinkIcon(p)}<span class="pn">${esc(p.name)}</span></span><span class="pm"><span>${esc(sub)}</span><span class="pp num">${eur(p.price)}</span></span></button>`;
 }
 function renderGrid(){
   const t=T(), g=$("#grid"), q=$("#q").value.trim().toLowerCase();
@@ -767,9 +958,11 @@ function tallyHtml(n){
 }
 function renderLines(){
   const t=T(), L=$("#lines"), ids=Object.keys(t.items);
+  $("#btnHist").classList.toggle("on",histOpen); $("#btnHist").textContent=histOpen?"← Deckel":"🕒 Verlauf";
+  if(histOpen){ renderHist(t); $("#bTotal").textContent=eur(tabTotal(t)); $("#btnPay").disabled=!ids.length; $("#btnDrop").textContent=ids.length?"Löschen":"Schließen"; return; }
   if(!ids.length) L.innerHTML=`<div class="empty">Noch leer.<br>Links antippen – jeder Tipp ist ein Strich.</div>`;
   else L.innerHTML=ids.map(id=>{ const p=lineItem(t,id), q=t.items[id];
-    return `<div class="line"><div class="ln">${esc(p.name)}</div>
+    return `<div class="line"><div class="ln">${drinkIcon({...p,cat:p.cat||(prod(id)||{}).cat})}<span>${esc(p.name)}</span></div>
       <div class="ctl"><button class="step" data-m="${esc(id)}">−</button><span class="qty num">${q}</span><button class="step plus" data-p="${esc(id)}">+</button></div>
       <div class="lt">${tallyHtml(q)}<span class="num">à ${eur(p.price)} = <b>${eur(p.price*q)}</b></span></div></div>`; }).join("");
   L.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>addItem(b.dataset.m,-1));
@@ -1728,7 +1921,7 @@ if(base) refresh();
 if(!DEMO && !pin) showLogin();
 else if(!staff) staffDialog();
 sync();
-setInterval(()=>{ if(V && !cur) renderFloor(); },60000);
+setInterval(()=>{ if(!V) return; if(!cur){ renderFloor(); renderRecent(); } else if(histOpen) renderLines(); else { const t=T(); if(t) renderTab(); } },30000);
 </script>
 </body>
 </html>

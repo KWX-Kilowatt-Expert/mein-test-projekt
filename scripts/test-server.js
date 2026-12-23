@@ -121,6 +121,20 @@ assert.strictEqual(fl.learn.jeber["jever-pils"],1);
   r=api({pin:"0000",ops:[op({t:"debtDel",debt:"DV4"})]}); assert.ok(!r.state.debts.find(x=>x.id==="DV4"));
   assert.ok(!sheets.Schulden.data.some(x=>x[0]==="DV4"||x[0]==="DV2"), "auch aus der Tabelle weg");
 }
+// Buchungs-Verlauf: schnelles Nachtippen zusammengefasst, +1/−1 hebt sich auf, wird gespeichert, wandert beim Zusammenlegen mit
+{ const t0=T0.getTime()+5*3600e3, o=(x,at,staff)=>Object.assign({id:"lg"+(++n),at,day:DAY,staff:staff||"Andrej"},x);
+  const A=(tab,item,d,at,staff)=>o({t:"add",tab,item,d,name:item==="jever-pils"?"Jever Pils":"Cola Zero",price:4},at,staff);
+  api({pin:"0000",ops:[o({t:"open",tab:"L1",area:"ba",name:"Lena"},t0), o({t:"open",tab:"L2",area:"ba",name:"Tom"},t0)]});
+  let st=api({pin:"0000",ops:[A("L1","jever-pils",1,t0+1000),A("L1","jever-pils",1,t0+5000),A("L1","cola-zero",1,t0+9000),A("L1","cola-zero",-1,t0+12000),A("L1","jever-pils",1,t0+300000,"Dimi")]}).state;
+  let L=st.tabs.find(t=>t.id==="L1").log;
+  assert.deepStrictEqual(L.map(e=>[e.item,e.d,e.by]),[["jever-pils",2,"Andrej"],["jever-pils",1,"Dimi"]], "Verlauf zusammengefasst, +1/−1 weg");
+  L=api({pin:"0000",since:-1,ops:[]}).state.tabs.find(t=>t.id==="L1").log;
+  assert.strictEqual(L.length,2,"Verlauf aus Tabelle geladen"); assert.strictEqual(L[1].at,t0+300000);
+  st=api({pin:"0000",ops:[A("L2","cola-zero",1,t0+60000), o({t:"merge",tab:"L2",into:"L1"},t0+400000)]}).state;
+  L=st.tabs.find(t=>t.id==="L1").log;
+  assert.deepStrictEqual(L.map(e=>[e.item,e.from||""]),[["jever-pils",""],["cola-zero","Tom"],["jever-pils",""]], "Verlauf beim Zusammenlegen, zeitlich sortiert");
+  api({pin:"0000",ops:[o({t:"drop",tab:"L1"},t0+500000)]});
+}
 // Persönliche PINs: sobald „PIN <Name>“ existiert, ist die gemeinsame PIN gesperrt
 { const E=sheets.Einstellungen; E.data.push(["PIN Andrej","9934"]); ctx.CacheService.getScriptCache().remove("settings");
   assert.strictEqual(api({pin:"0000",who:"Andrej",ops:[]}).error,"pin", "0000 gesperrt");

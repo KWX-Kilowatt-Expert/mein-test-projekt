@@ -102,6 +102,7 @@ function applyOp(s, op){
       var q=(t.items[op.item]||0)+op.d; if(q<0) return;
       if(op.d>0 && !t.meta[op.item]) t.meta[op.item]={name:op.name, price:Number(op.price)||0, cat:op.cat||""};
       if(op.d>0) t.last=op.item;
+      logAdd_(t,op);
       if(q===0){ delete t.items[op.item]; delete t.meta[op.item]; } else t.items[op.item]=q;
       bumpStat(s,op.item,op.d); return;
     case "rename": if(t && op.name){ t.name=op.name; addRegular(s,op.name); } return;
@@ -121,6 +122,8 @@ function applyOp(s, op){
     case "merge":
       var o=findBy(s.tabs,op.into); if(!t||!o||t===o) return;
       for(var id in t.items){ o.items[id]=(o.items[id]||0)+t.items[id]; if(!o.meta[id]) o.meta[id]=t.meta[id]; }
+      o.log=(o.log||[]).concat((t.log||[]).map(function(e){ var c={}; for(var k in e) c[k]=e[k]; c.from=t.name; return c; }))
+        .sort(function(a,b){ return a.at-b.at; }).slice(-LOG_MAX);
       s.tabs=s.tabs.filter(function(x){ return x!==t; }); return;
     case "drop":
       if(!t) return;
@@ -251,6 +254,16 @@ function reportText(r){
 }
 
 /** Zigarre = Kategorie enthält "Zigarre"/"Cigar". Alte Positionen ohne Kategorie werden über die Karte nachgeschlagen. */
+/** Buchungs-Verlauf je Deckel: wer hat wann was boniert. Schnelles Nachtippen (gleicher Artikel, gleiche Bedienung,
+ *  < 60 s) wird zu einer Zeile zusammengefasst; +1 und gleich wieder −1 hebt sich auf. */
+var LOG_MAX=40;
+function logAdd_(t,op){
+  var L=t.log||(t.log=[]), e=L[L.length-1], at=Number(op.at)||Date.now();
+  if(e && e.item===op.item && e.by===(op.staff||"") && at-e.at<60000 && !e.from){
+    e.d+=op.d; e.at=at; e.op=op.id; if(e.d===0) L.pop();
+  } else L.push({at:at, item:op.item, d:op.d, by:op.staff||"", op:op.id});
+  if(L.length>LOG_MAX) L.splice(0,L.length-LOG_MAX);
+}
 function isCigarCat(c){ return /zigarr|cigar/i.test(String(c||"")); }
 function cigarSplit(lines,menu){
   var byName={}; (menu||[]).forEach(function(m){ byName[m.name]=m.cat; });
@@ -265,7 +278,7 @@ function cigarSplit(lines,menu){
 
 var TZ = "Europe/Berlin";
 var DEF = {
-  "Deckel":       ["ID","Platz","Name","Geöffnet","Bedienung","Summe","Positionen","_items","_meta","_opened","_last"],
+  "Deckel":       ["ID","Platz","Name","Geöffnet","Bedienung","Summe","Positionen","_items","_meta","_opened","_last","_log"],
   "Gelernt":      ["Gehört","Artikel-ID","Artikel","Anzahl"],
   "Zahlungen":    ["ID","Tag","Uhrzeit","Name","Platz","Zahlart","Betrag","Art","Positionen","Bedienung","_at","_lines","Trinkgeld","Zigarren","Status","_ref"],
   "Schulden":     ["ID","Name","Betrag","Bezahlt","Offen","Status","Angeschrieben","Notiz","Positionen","Bedienung","_created","_lines","_closed"],
@@ -305,8 +318,8 @@ function avatarJson(){
 
 /** Liefert den gemeinsamen Code für den Browser (wird in index.html eingesetzt). */
 function sharedSource(){
-  var fns=[r2,slug,menuSeed,emptyState,areaName,tabTotal,findBy,addRegular,bumpStat,applyOp,fmtE,reportText,isCigarCat,cigarSplit];
-  return "var AREAS="+JSON.stringify(AREAS)+";\nvar METHODS="+JSON.stringify(METHODS)+";\nvar MENU_CATS="+JSON.stringify(MENU_CATS)+
+  var fns=[r2,slug,menuSeed,emptyState,areaName,tabTotal,findBy,addRegular,bumpStat,applyOp,logAdd_,fmtE,reportText,isCigarCat,cigarSplit];
+  return "var LOG_MAX="+LOG_MAX+";\nvar AREAS="+JSON.stringify(AREAS)+";\nvar METHODS="+JSON.stringify(METHODS)+";\nvar MENU_CATS="+JSON.stringify(MENU_CATS)+
     ";\nvar DEFAULT_FAVS="+JSON.stringify(DEFAULT_FAVS)+";\n"+fns.map(String).join("\n");
 }
 
@@ -453,7 +466,7 @@ function load_(){
   if(!s.menu.length){ s.menu=menuSeed(); dirty.Karte=true; }
 
   s.tabs=rows_("Deckel").map(function(r){
-    return {id:String(r[0]), area:areaId_(r[1]), name:String(r[2]), staff:String(r[4]||""), items:json_(r[7],{}), meta:json_(r[8],{}), opened:Number(r[9])||Date.now(), last:String(r[10]||"")};
+    return {id:String(r[0]), area:areaId_(r[1]), name:String(r[2]), staff:String(r[4]||""), items:json_(r[7],{}), meta:json_(r[8],{}), opened:Number(r[9])||Date.now(), last:String(r[10]||""), log:json_(r[11],[])};
   });
   s.payments=rows_("Zahlungen").map(function(r){
     var art=String(r[7]);
@@ -485,7 +498,7 @@ function serialize_(s){
   var o={};
   o.Deckel=s.tabs.map(function(t){
     var lines=Object.keys(t.items).map(function(id){ return {qty:t.items[id], name:(t.meta[id]||{name:id}).name}; });
-    return [t.id, areaName(t.area), t.name, fmt_(t.opened,"dd.MM. HH:mm"), t.staff, tabTotal(t), linesText_(lines), JSON.stringify(t.items), JSON.stringify(t.meta), t.opened, t.last||""];
+    return [t.id, areaName(t.area), t.name, fmt_(t.opened,"dd.MM. HH:mm"), t.staff, tabTotal(t), linesText_(lines), JSON.stringify(t.items), JSON.stringify(t.meta), t.opened, t.last||"", JSON.stringify(t.log||[])];
   });
   o.Schulden=s.debts.map(function(d){
     return [d.id, d.name, d.amount, d.paid, r2(d.amount-d.paid), d.status, d.created?fmt_(d.created,"dd.MM.yyyy HH:mm"):"", d.note,
