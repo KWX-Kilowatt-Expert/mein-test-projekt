@@ -846,8 +846,9 @@ let cur=null, curCat="★", undoStack=[], sessAdd=0, pulseTab=null, combo={id:nu
 const buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
 const T = () => V && V.tabs.find(t=>t.id===cur);
 
-function openTab(id){ sessAdd=0; histOpen=false; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
-function closeTab(){ cur=null; $("#sheet").classList.remove("open"); hideToast(); if(V) renderFloor(); }
+let gridSnap=null;   // Anordnung der Favoriten bleibt stehen, solange der Deckel offen ist (sonst springen die Kacheln beim Tippen)
+function openTab(id){ sessAdd=0; histOpen=false; gridSnap=null; cur=id; curCat="★"; $("#q").value=""; $("#sheet").classList.add("open"); renderTab(); }
+function closeTab(){ cur=null; gridSnap=null; $("#sheet").classList.remove("open"); hideToast(); if(V) renderFloor(); }
 $("#btnBack").onclick=closeTab;
 let okBusy=false, fxTimer=null;
 /* Bestätigungs-Animation: variant "" = grün (gebucht), "gold" = bezahlt, "red" = angeschrieben */
@@ -938,9 +939,10 @@ function renderGrid(){
     const hits=V.menu.filter(p=>(p.name+" "+p.desc+" "+p.cat).toLowerCase().includes(q));
     html=hits.map(p=>prodBtn(p,t)).join("") || `<div class="sectionlbl">Nichts gefunden</div>`;
   } else if(curCat==="★"){
-    const mine=Object.keys(t.items).filter(id=>prod(id));
+    if(!gridSnap || gridSnap.tab!==t.id){ const mine=Object.keys(t.items).filter(id=>prod(id)); gridSnap={tab:t.id, mine, favs:favorites().filter(id=>!mine.includes(id))}; }
+    const mine=gridSnap.mine.filter(id=>prod(id)), favs=gridSnap.favs.filter(id=>prod(id));
     if(mine.length) html+=`<div class="sectionlbl">Nochmal dasselbe</div>`+mine.map(id=>prodBtn(prod(id),t,true)).join("");
-    html+=`<div class="sectionlbl">Meistverkauft</div>`+favorites().filter(id=>!mine.includes(id)).map(id=>prodBtn(prod(id),t,true)).join("");
+    html+=`<div class="sectionlbl">Meistverkauft</div>`+favs.map(id=>prodBtn(prod(id),t,true)).join("");
   } else {
     html=V.menu.filter(p=>p.cat===curCat).map(p=>prodBtn(p,t)).join("");
   }
