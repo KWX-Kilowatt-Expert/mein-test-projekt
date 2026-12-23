@@ -1739,7 +1739,28 @@ function parseBest(alts,ctx){
 }
 
 /* ---------- Zuhören ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_NATIVE = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Läuft die App in der iPad-Startseite (GitHub), hört die Startseite zu – dort ist das Mikrofon erlaubt,
+   in der eingebetteten Google-Seite oft nicht. Verhält sich wie ein normales SpeechRecognition-Objekt. */
+let SR_RELAY=null, SR_RELAY_WIN=null;
+function RelaySR(){ this.lang="de-DE"; this.maxAlternatives=5; }
+RelaySR.prototype.start=function(){ RelaySR.cur=this; SR_RELAY_WIN.postMessage({type:"pd-sr-start", lang:this.lang, max:this.maxAlternatives},"*"); };
+RelaySR.prototype.abort=function(){ if(RelaySR.cur===this){ RelaySR.cur=null; try{ SR_RELAY_WIN.postMessage({type:"pd-sr-stop"},"*"); }catch(e){} } };
+RelaySR.prototype.stop=RelaySR.prototype.abort;
+window.addEventListener("message",e=>{
+  const d=e.data; if(!d||d.type!=="pd-sr") return;
+  let w=window, isTop=false; try{ while(w!==window.top){ w=w.parent; if(e.source===w){ isTop=true; break; } } }catch(x){}
+  if(!isTop) return;
+  if(d.ev==="pong"){ if(d.ok){ SR_RELAY=RelaySR; SR_RELAY_WIN=e.source; } return; }
+  const r=RelaySR.cur; if(!r) return;
+  if(d.ev==="start") r.onstart&&r.onstart();
+  else if(d.ev==="result"){ const results=(d.results||[]).map(x=>{ const arr=(x.alts||[]).map(t=>({transcript:t})); arr.isFinal=!!x.final; return arr; });
+    r.onresult&&r.onresult({resultIndex:0, results}); }
+  else if(d.ev==="error") r.onerror&&r.onerror({error:d.error});
+  else if(d.ev==="end"){ RelaySR.cur=null; r.onend&&r.onend(); }
+});
+if(window.top!==window){ let w=window; try{ while(w!==window.top){ w=w.parent; w.postMessage({type:"pd-sr-ping"},"*"); } }catch(x){} }
+const SR_get=()=>SR_RELAY||SR_NATIVE;
 let vRec=null, vCtxTab=null;
 function voiceDialog(ctxTab){
   vCtxTab=ctxTab||null;
@@ -1748,7 +1769,7 @@ function voiceDialog(ctxTab){
     <p class="hint">${t?"z. B. „zwei Jever“ · „noch eins“ · „nochmal dasselbe“":"z. B. „Tisch 1, Ralf, ein Jever“ · „bei Rudi noch ein Bier“"}</p>
     <button class="vmic" id="vMic" aria-label="Zuhören"><span class="vring"></span><span class="vring r2"></span>${av("neutral")?`<img class="vface" id="vFace" src="${av("neutral")}" alt=""><span class="vbadge">🎤</span>`:`<span class="vico">🎤</span>`}</button>
     <div class="vwave" id="vWave">${"<i></i>".repeat(7)}</div>
-    <div class="vlive" id="vLive">${SR?"Tippen und sprechen":"Tippe unten ins Feld und nutze das 🎤 der Tastatur"}</div>
+    <div class="vlive" id="vLive">${SR_get()&&!LS.get("pd-nosr",0)?"Tippen und sprechen":"Tippe unten ins Feld und nutze das 🎤 der Tastatur"}</div>
     <div class="vtype"><input class="field" id="vText" placeholder="… oder hier diktieren / tippen" autocomplete="off" autocapitalize="off">
       <button class="btn pri" id="vGo">Verstehen</button></div>
     <div class="err" id="vErr"></div>
@@ -1757,17 +1778,17 @@ function voiceDialog(ctxTab){
   $("#vGo").onclick=()=>{ const v=$("#vText").value.trim(); if(v){ vStop(); vUnderstand([v]); } };
   $("#vText").onkeydown=e=>{ if(e.key==="Enter") $("#vGo").click(); };
   $("#vMic").onclick=()=>{ if(vRec) vStop(); else vListen(); };
-  if(SR) vListen(); else focusLater("#vText",80);
+  if(SR_get() && !LS.get("pd-nosr",0)) vListen(); else focusLater("#vText",80);
 }
 function setVFace(m){ const f=$("#vFace"), u=av(m); if(f&&u){ f.src=u; f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); } }
 function vStop(){ if(vRec){ try{ vRec.abort(); }catch(e){} vRec=null; } const m=$("#vMic"); if(m) m.classList.remove("on"); const w=$("#vWave"); if(w) w.classList.remove("on"); }
 function vListen(){
-  if(!SR) return;
+  const SR=SR_get(); if(!SR) return vFallback("");
   let alts=null, gotAny=false;
   try{
     vRec=new SR(); vRec.lang="de-DE"; vRec.interimResults=true; vRec.maxAlternatives=5; vRec.continuous=false;
   }catch(e){ return vFallback("Spracherkennung startet nicht."); }
-  vRec.onstart=()=>{ buzz(15); setVFace("listen"); $("#vMic").classList.add("on"); $("#vWave").classList.add("on"); $("#vLive").textContent="Ich höre zu …"; $("#vErr").textContent=""; };
+  vRec.onstart=()=>{ LS.set("pd-nosr",0); buzz(15); setVFace("listen"); $("#vMic").classList.add("on"); $("#vWave").classList.add("on"); $("#vLive").textContent="Ich höre zu …"; $("#vErr").textContent=""; };
   vRec.onresult=e=>{
     gotAny=true; let interim="";
     for(let k=e.resultIndex;k<e.results.length;k++){ const r=e.results[k];
@@ -1776,7 +1797,7 @@ function vListen(){
     const lv=$("#vLive"); if(lv) lv.textContent= alts?`„${alts[0]}“`:(interim?`„${interim}“`:"Ich höre zu …");
   };
   vRec.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture") vFallback("Das Mikrofon ist hier gesperrt.");
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture") { LS.set("pd-nosr",1); vFallback("Das Mikrofon geht auf diesem Gerät nicht."); }
     else if(e.error==="no-speech") { setVFace("skeptic"); const lv=$("#vLive"); if(lv) lv.textContent="Nichts gehört – nochmal aufs Mikrofon tippen"; }
     else if(e.error==="network") vFallback("Spracherkennung braucht Internet.");
   };
@@ -1785,7 +1806,7 @@ function vListen(){
 }
 function vFallback(msg){
   vStop();
-  const e=$("#vErr"); if(e) e.innerHTML=`${esc(msg)} Tippe ins Feld und nutze das <b>🎤 auf der Tastatur</b> – dann „Verstehen“.`;
+  const e=$("#vErr"); if(e) e.innerHTML=`${esc(msg||"")} Tippe ins Feld und nutze das <b>🎤 auf der Tastatur</b> – dann „Verstehen“.`;
   const lv=$("#vLive"); if(lv) lv.textContent="Diktieren über die Tastatur";
   focusLater("#vText",60);
 }
