@@ -49,25 +49,31 @@
   }
   // Spracherkennung für die App: läuft hier auf der obersten Seite (in der eingebetteten Google-Seite ist sie auf iPad/iPhone gesperrt).
   // Die App fragt per Nachricht an, wir hören zu und schicken den erkannten Text zurück.
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, inst=null, seq=0;
   function fromApp(e){ return /^https:\/\/[\w.-]+\.googleusercontent\.com$/.test(e.origin)||/^https:\/\/script\.google\.com$/.test(e.origin); }
   window.addEventListener("message",function(e){
     var d=e.data; if(!d||typeof d!=="object"||!fromApp(e)) return;
     var src=e.source, send=function(m){ m.type="pd-sr"; try{ src.postMessage(m,e.origin); }catch(x){} };
     if(d.type==="pd-sr-ping"){ send({ev:"pong", ok:!!SR}); return; }
-    if(d.type==="pd-sr-stop"){ if(rec){ try{ rec.abort(); }catch(x){} rec=null; } return; }
+    if(d.type==="pd-sr-stop"){ seq++; if(rec){ try{ rec.abort(); }catch(x){} rec=null; } return; }
     if(d.type!=="pd-sr-start"||!SR) return;
-    if(rec){ try{ rec.abort(); }catch(x){} }
-    try{ rec=new SR(); rec.lang=d.lang||"de-DE"; rec.interimResults=true; rec.maxAlternatives=d.max||5; rec.continuous=false; }
-    catch(x){ send({ev:"error", error:"service-not-allowed"}); send({ev:"end"}); return; }
-    var r=rec;
-    r.onstart=function(){ send({ev:"start"}); };
-    r.onresult=function(ev){ var res=[]; for(var k=ev.resultIndex;k<ev.results.length;k++){ var a=ev.results[k];
-        res.push({final:!!a.isFinal, alts:Array.prototype.map.call(a,function(x){ return x.transcript; })}); }
-      send({ev:"result", results:res}); };
-    r.onerror=function(ev){ send({ev:"error", error:ev.error||"unknown"}); };
-    r.onend=function(){ if(rec===r) rec=null; send({ev:"end"}); };
-    try{ r.start(); }catch(x){ send({ev:"error", error:"service-not-allowed"}); send({ev:"end"}); }
+    start(false);
+    function start(fresh){
+      var my=++seq, started=false;
+      if(fresh||!inst){ if(inst){ try{ inst.onend=inst.onerror=inst.onresult=inst.onstart=null; inst.abort(); }catch(x){} } inst=new SR(); }
+      var r=inst; rec=r;
+      try{ r.lang=d.lang||"de-DE"; r.interimResults=true; r.maxAlternatives=d.max||5; r.continuous=false; }catch(x){}
+      var retry=function(){ if(my!==seq) return; r.onend=r.onerror=r.onresult=r.onstart=null; try{ r.abort(); }catch(x){} setTimeout(function(){ if(my===seq) start(true); },300); };
+      r.onstart=function(){ if(my!==seq) return; started=true; send({ev:"start"}); };
+      r.onresult=function(ev){ if(my!==seq) return; var res=[], fin=false; for(var k=ev.resultIndex;k<ev.results.length;k++){ var a=ev.results[k]; if(a.isFinal) fin=true;
+          res.push({final:!!a.isFinal, alts:Array.prototype.map.call(a,function(x){ return x.transcript; })}); }
+        send({ev:"result", results:res}); if(fin){ try{ r.stop(); }catch(x){} } };
+      r.onerror=function(ev){ if(my!==seq) return; var e=ev.error||"unknown";
+        if(!started && !fresh && /not-allowed|service-not-allowed|audio-capture|aborted/.test(e)) return retry();
+        send({ev:"error", error:e}); };
+      r.onend=function(){ if(my!==seq) return; rec=null; send({ev:"end"}); };
+      try{ r.start(); }catch(x){ if(!fresh) retry(); else { send({ev:"error", error:"service-not-allowed"}); send({ev:"end"}); } }
+    }
   });
 
   var u=fromHash(); if(!ok(u)){ try{ u=localStorage.getItem(KEY)||""; }catch(e){ u=""; } }
