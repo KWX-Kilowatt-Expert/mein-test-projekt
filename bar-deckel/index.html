@@ -442,7 +442,12 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
 .hist .lg.neg .lgw{color:#a8322a}
 .chip .t .ago{color:var(--gold)}
 .recent.open{z-index:30}
-@media (max-width:700px){ main{padding-bottom:92px} .recent.open{max-width:none;right:max(14px,env(safe-area-inset-right))} }
+@media (max-width:700px){ #btnUndo .ut{display:none} main{padding-bottom:92px} .recent.open{max-width:none;right:max(14px,env(safe-area-inset-right))} }
+.hbtn.undo{border-color:var(--gold);color:var(--gold2)}
+.undomini{margin-left:auto;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--gold);background:#2a1f16;color:var(--gold2);font-size:15px;font-weight:700}
+.undomini + .micmini{margin-left:10px}
+.undolist{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:#1c150f;border:1px solid var(--line);font-size:17px}
+.undolist small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -454,6 +459,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
   <div class="kpi"><small>Offene Deckel</small><span class="num" id="kOpen">0</span></div>
   <button class="kpi k2 secret" id="kSumBox" aria-label="Offen gesamt anzeigen"><small>Offen gesamt 👁</small><span class="num" id="kSum">•••• €</span></button>
   <button class="kpi secret" id="kPaidBox" aria-label="Kasse heute anzeigen"><small>Kasse heute 👁</small><span class="num" id="kPaid">•••• €</span></button>
+  <button class="hbtn undo" id="btnUndo" hidden aria-label="Rückgängig">↶<span class="ut"> Rückgängig</span></button>
   <button class="hbtn" id="btnDebts">Schulden<span class="cnt" id="kDebts" hidden></span></button>
   <button class="hbtn" id="btnDay">Kasse</button>
   <button class="hbtn staff" id="btnStaff">–</button>
@@ -465,6 +471,7 @@ button.kpi.secret.open span{color:var(--gold2);letter-spacing:0}
   <div class="sheethead">
     <button class="back" id="btnBack" aria-label="Zurück">←</button>
     <div class="guest"><b id="gName">–</b><span id="gMeta"></span></div>
+    <button class="undomini" id="btnUndoTab" hidden aria-label="Letzte Aktion rückgängig">↶</button>
     <button class="micmini" id="btnMicTab" aria-label="Spracheingabe">🎤</button>
   </div>
   <div class="split">
@@ -1038,7 +1045,29 @@ function newGuest(area){
 /* =========================================================
    Deckel
    ========================================================= */
-let cur=null, curCat="★", undoStack=[], sessAdd=0, pulseTab=null, combo={id:null,n:0,t:0};
+/* ---------- Rückgängig: die letzten Aktionen dieses Geräts ---------- */
+let acts=[];
+function pushAct(label,undo){ acts.push({label,undo,at:Date.now()}); if(acts.length>20) acts.shift(); renderUndo(); }
+function renderUndo(){
+  const a=acts[acts.length-1], ok=a && Date.now()-a.at<15*60000;
+  ["#btnUndo","#btnUndoTab"].forEach(q=>{ const b=$(q); if(b){ b.hidden=!ok; if(a) b.title="Rückgängig: "+a.label; } });
+  const bt=$("#btnUndoTab"); if(bt && a) bt.textContent="↶ "+(a.short||"Zurück");
+}
+function doUndo(){
+  const a=acts.pop(); hideToast(); if(!a) return renderUndo();
+  let ok=false; try{ ok=a.undo()!==false; }catch(e){ console.warn(e); }
+  renderUndo(); refresh();
+  toast(ok?`↶ Zurückgenommen: ${a.label}`:"Geht nicht mehr – der Deckel wurde inzwischen geändert",false);
+}
+function undoDialog(){
+  const a=acts[acts.length-1]; if(!a) return;
+  modal(`<h2>Rückgängig?</h2><p class="hint">Letzte Aktion auf diesem Gerät:</p>
+    <div class="undolist">${esc(a.label)}<small>${timeStr(a.at)} · ${agoStr(a.at)}</small></div>
+    <div class="row"><button class="btn" id="cx">Nein</button><button class="btn gold" id="ok">↶ Rückgängig machen</button></div>`);
+  $("#cx").onclick=()=>closeModal(); $("#ok").onclick=()=>{ closeModal(); doUndo(); };
+}
+const tabById = id => V && V.tabs.find(x=>x.id===id);
+let cur=null, curCat="★", sessAdd=0, pulseTab=null, combo={id:null,n:0,t:0};
 const buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
 const T = () => V && V.tabs.find(t=>t.id===cur);
 
@@ -1174,10 +1203,14 @@ function addItem(id,d,p,silent){
   const t=T(); if(!t) return;
   p=p||t.meta[id]||prod(id); if(!p) return;
   if(d<0 && !(t.items[id]>0)) return;
-  dispatch({t:"add",tab:t.id,item:id,d,name:p.name,price:p.price,cat:p.cat||(prod(id)||{}).cat||""});
+  const aop={t:"add",tab:t.id,item:id,name:p.name,price:p.price,cat:p.cat||(prod(id)||{}).cat||""};
+  dispatch({...aop,d});
+  if(!silent || d<0){ const tn=t.name, tid=t.id;
+    pushAct(`${d>0?"+":"−"}${Math.abs(d)} ${p.name} bei ${tn}`, ()=>{ const x=tabById(tid); if(!x) return false; if(d>0 && !(x.items[id]>=d)) return false; dispatch({...aop,d:-d}); });
+    acts[acts.length-1].short=`${d>0?"+":"−"}1 ${p.name}`.slice(0,22); renderUndo(); }
   sessAdd+=d; if(d>0) buzz(12);
   if(!silent && d>0){
-    undoStack.push({tab:t.id,id}); toast(`+1 ${p.name}`);
+    toast(`+1 ${p.name}`);
     const b=document.querySelector(`.prod[data-id="${CSS.escape(id)}"]`); if(b){ b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
       const now=Date.now(); combo = (combo.id===id && now-combo.t<1400) ? {id,n:combo.n+1,t:now} : {id,n:1,t:now};
       const pl=document.createElement("span"); pl.className="plus1"+(combo.n>1?" combo":""); pl.textContent="+"+combo.n;
@@ -1187,10 +1220,12 @@ function addItem(id,d,p,silent){
 let toastTimer;
 function toast(msg,undo=true){
   $("#toastMsg").textContent=msg; $("#toastUndo").style.display=undo?"":"none";
-  $("#toast").classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,3500);
+  $("#toast").classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,undo?6000:3500);
 }
 function hideToast(){ $("#toast").classList.remove("show"); }
-$("#toastUndo").onclick=()=>{ const u=undoStack.pop(); if(u && u.tab===cur) addItem(u.id,-1,null,true); hideToast(); };
+$("#toastUndo").onclick=()=>doUndo();
+$("#btnUndo").onclick=undoDialog; $("#btnUndoTab").onclick=undoDialog;
+setInterval(renderUndo,30000);
 
 /* Kategorie-Auswahl zum Antippen (statt Auswahlliste – klappt auch am Handy) */
 function catPicker(id,current){
@@ -1239,7 +1274,9 @@ function customDialog(){
 
 $("#btnRename").onclick=()=>{ const t=T();
   nameDialog({title:"Name ändern",hint:"Neuer Name für diesen Deckel.",value:t.name,okLabel:"Speichern",
-    onOk:v=>{ if(v) dispatch({t:"rename",tab:t.id,name:v}); }}); };
+    onOk:v=>{ if(!v||v===t.name) return; const old=t.name, tid=t.id; dispatch({t:"rename",tab:tid,name:v});
+      pushAct(`Name „${old}“ → „${v}“`, ()=>{ if(!tabById(tid)) return false; dispatch({t:"rename",tab:tid,name:old}); }); acts[acts.length-1].short="Name"; renderUndo();
+      toast(`Umbenannt: ${v}`); }}); };
 
 $("#btnMove").onclick=()=>{ const t=T(); const others=V.tabs.filter(x=>x.id!==t.id);
   modal(`<h2>Umsetzen</h2><p class="hint">${esc(t.name)} sitzt jetzt wo?</p>
@@ -1247,17 +1284,35 @@ $("#btnMove").onclick=()=>{ const t=T(); const others=V.tabs.filter(x=>x.id!==t.
     ${others.length?`<span class="lbl">… oder mit anderem Deckel zusammenlegen</span><div class="sugg">${others.map(x=>`<button data-j="${x.id}">${esc(x.name)} · ${areaName(x.area)}</button>`).join("")}</div>`:""}
     <div class="row"><button class="btn" id="cx">Abbrechen</button></div>`);
   $("#cx").onclick=()=>closeModal();
-  $$("[data-a]").forEach(b=>b.onclick=()=>{ dispatch({t:"move",tab:t.id,area:b.dataset.a}); closeModal(); });
+  $$("[data-a]").forEach(b=>b.onclick=()=>{ const to=b.dataset.a, from=t.area, tid=t.id; closeModal(); if(to===from) return;
+    dispatch({t:"move",tab:tid,area:to});
+    pushAct(`${t.name}: ${areaName(from)} → ${areaName(to)}`, ()=>{ if(!tabById(tid)) return false; dispatch({t:"move",tab:tid,area:from}); }); acts[acts.length-1].short="Umsetzen"; renderUndo();
+    toast(`${t.name} sitzt jetzt: ${areaName(to)}`); });
   $$("[data-j]").forEach(b=>b.onclick=()=>{ const into=b.dataset.j, o=V.tabs.find(x=>x.id===into);
-    closeModal(); cur=null; dispatch({t:"merge",tab:t.id,into}); openTab(into); toast(`Zu ${o.name} verschoben`,false); });
+    const src={id:t.id,name:t.name,area:t.area,items:{...t.items}};
+    closeModal(); cur=null; dispatch({t:"merge",tab:t.id,into}); openTab(into);
+    pushAct(`${src.name} mit ${o.name} zusammengelegt`, ()=>{ const x=tabById(into); if(!x||tabById(src.id)) return false;
+      if(!Object.keys(src.items).every(k=>(x.items[k]||0)>=src.items[k])) return false;
+      dispatch({t:"split",tab:into,newTab:src.id,sel:src.items,name:src.name});
+      if(src.area!==x.area) dispatch({t:"move",tab:src.id,area:src.area}); });
+    acts[acts.length-1].short="Zusammenlegen"; renderUndo();
+    toast(`Zu ${o.name} verschoben`); });
 };
 
+function dropTab(t){
+  const snap={id:t.id,name:t.name,area:t.area,opened:t.opened,items:{...t.items},meta:JSON.parse(JSON.stringify(t.meta||{}))};
+  cur=null; dispatch({t:"drop",tab:t.id}); closeTab();
+  pushAct(`Deckel ${snap.name} (${areaName(snap.area)}) gelöscht`, ()=>{ if(tabById(snap.id)) return false;
+    dispatch({t:"open",tab:snap.id,area:snap.area,name:snap.name,at:snap.opened});
+    Object.keys(snap.items).forEach(k=>{ const m=snap.meta[k]||prod(k)||{name:k,price:0}; dispatch({t:"add",tab:snap.id,item:k,d:snap.items[k],name:m.name,price:m.price,cat:m.cat||""}); }); });
+  toast(`Deckel ${snap.name} gelöscht`);
+}
 $("#btnDrop").onclick=()=>{ const t=T();
-  if(!Object.keys(t.items).length){ cur=null; dispatch({t:"drop",tab:t.id}); closeTab(); return; }
+  if(!Object.keys(t.items).length){ dropTab(t); return; }
   modal(`<h2>Deckel löschen?</h2><p class="hint">${esc(t.name)} hat noch ${eur(tabTotal(t))} offen. Löschen heißt: <b>nicht kassiert</b> (Fehleingabe, aufs Haus). Zum Anschreiben bitte „Kassieren → Anschreiben“ nehmen.</p>
     <div class="row"><button class="btn" id="cx">Abbrechen</button><button class="btn pri" id="ok">Ja, löschen</button></div>`);
   $("#cx").onclick=()=>closeModal();
-  $("#ok").onclick=()=>{ closeModal(); cur=null; dispatch({t:"drop",tab:t.id}); closeTab(); };
+  $("#ok").onclick=()=>{ closeModal(); dropTab(t); };
 };
 
 /* ---------- Aufteilen: Getränke auf eigene Deckel pro Person verteilen ---------- */
@@ -1285,8 +1340,12 @@ function splitDialog(){
       if(!nm){ let i=1; while(V.tabs.some(x=>x.area===t.area&&x.name===`Gast ${i}`)) i++; nm=`Gast ${i}`; }
       const s={}; ids.forEach(id=>{ if(sel[id]>0) s[id]=sel[id]; });
       const willEmpty=ids.every(id=>(sel[id]||0)>=t.items[id]);
-      dispatch({t:"split",tab:t.id,newTab:uid(),sel:s,name:nm});
-      toast(`Eigener Deckel für ${nm} · ${eur(sum)}`,false);
+      const nid=uid(), oid=t.id, oname=t.name;
+      dispatch({t:"split",tab:oid,newTab:nid,sel:s,name:nm});
+      pushAct(`${nm} von ${oname} abgetrennt`, ()=>{ const n2=tabById(nid); if(!n2) return false;
+        if(tabById(oid)) dispatch({t:"merge",tab:nid,into:oid}); else dispatch({t:"rename",tab:nid,name:oname}); });
+      acts[acts.length-1].short="Aufteilen"; renderUndo();
+      toast(`Eigener Deckel für ${nm} · ${eur(sum)}`);
       if(willEmpty){ closeModal(); cur=null; closeTab(); return; }
       splitDialog();
     };

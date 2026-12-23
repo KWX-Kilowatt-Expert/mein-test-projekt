@@ -95,6 +95,10 @@ Ohne diese Datei zeigt die App einfach das 🎤.
 - Auf den Gast-Kacheln steht „zuletzt … Min“.
 - Jedes Getränk hat ein kleines Symbol (kleines/großes Bier, Flasche, Wein, Schorle, Cola rot/Zero schwarz, Shot, Cocktail …). Neue Artikel bekommen automatisch ein passendes Symbol anhand von Name und Kategorie.
 
+## Rückgängig (letzte Aktion)
+Nach Umsetzen, Zusammenlegen, Aufteilen, Name ändern, Löschen oder einem Strich erscheint unten kurz **„Rückgängig“** – und oben der Knopf **↶** (im Deckel oben rechts, im Raumplan in der Kopfzeile, 15 Minuten lang).
+Antippen zeigt, was zurückgenommen wird → **„↶ Rückgängig machen“**. Mehrmals tippen geht Schritt für Schritt zurück. Gilt nur für Aktionen auf **diesem** Gerät. Zahlungen werden weiterhin über „Kasse → Zahlung → Zurückholen“ storniert.
+
 ## Persönliche PINs
 Im Blatt **„Einstellungen“** für jede Person eine Zeile anlegen: Spalte A **`PIN Name`** (z. B. `PIN Andrej`), Spalte B die PIN (z. B. `9934`).
 Sobald es mindestens eine solche Zeile gibt, ist die **gemeinsame PIN gesperrt** – jeder meldet sich mit **seinem Namen + seiner PIN** an. Wer den Namen wechselt, muss die PIN dieses Namens eingeben. Zeile löschen = Person gesperrt.
