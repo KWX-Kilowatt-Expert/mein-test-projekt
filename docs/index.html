@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prediger</title>
+<!-- Startseite für das iPad: schwarzer Rand oben statt des hellen Streifens.
+     Lädt die Google-App (Apps Script) bildschirmfüllend. Der App-Link steht NICHT hier im Code,
+     sondern nur im Link hinter dem # (bzw. gespeichert auf dem Gerät). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Prediger">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#eee;font:16px -apple-system,system-ui,sans-serif;overflow:hidden}
+  iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;background:#1b1830}
+  #setup{display:none;max-width:560px;margin:12vh auto;padding:24px}
+  #setup h1{font-family:Georgia,serif;font-size:30px;margin:0 0 12px}
+  #setup input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:10px;border:1px solid #555;background:#111;color:#eee}
+  #setup button{margin-top:12px;font-size:17px;padding:12px 18px;border-radius:10px;border:0;background:#2f6fe0;color:#fff}
+  #setup p{color:#aaa;line-height:1.45}
+  #err{color:#ff8a80}
+</style>
+</head>
+<body>
+<div id="setup">
+  <h1>Prediger Deckel</h1>
+  <p>Einmalig: den Link zur App einfügen (der Link, der mit <b>https://script.google.com/macros/s/…/exec</b> anfängt).</p>
+  <input id="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="go">Speichern &amp; öffnen</button>
+  <p id="err"></p>
+  <p>Danach in Safari auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> tippen. Ab dann die App nur noch über dieses neue Symbol öffnen.</p>
+</div>
+<script>
+(function(){
+  var KEY="prediger-app-url";
+  function ok(u){ return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u); }
+  function fromHash(){ var m=location.hash.match(/[#&]u=([^&]+)/); try{ return m?decodeURIComponent(m[1]):""; }catch(e){ return ""; } }
+  function open(u){
+    try{ localStorage.setItem(KEY,u); }catch(e){}
+    // Link im # behalten, damit "Zum Home-Bildschirm" ihn mitspeichert
+    var h="#u="+encodeURIComponent(u); if(location.hash!==h) history.replaceState(null,"",h);
+    var f=document.createElement("iframe");
+    f.src=u; f.allow="microphone *; clipboard-write *; fullscreen *"; f.title="Prediger Deckel";
+    document.body.appendChild(f);
+  }
+  var u=fromHash(); if(!ok(u)){ try{ u=localStorage.getItem(KEY)||""; }catch(e){ u=""; } }
+  if(ok(u)){ open(u); return; }
+  var s=document.getElementById("setup"); s.style.display="block";
+  document.getElementById("go").onclick=function(){
+    var v=document.getElementById("url").value.trim();
+    if(!ok(v)){ document.getElementById("err").textContent="Das ist kein App-Link von script.google.com (…/exec)."; return; }
+    s.style.display="none"; open(v);
+  };
+})();
+</script>
+</body>
+</html>
