@@ -1073,25 +1073,46 @@ function wireCatPicker(id){
   });
   nw.oninput=()=>{ hid.value=nw.value.trim(); };
 }
+/* Kategorie aus dem Namen erraten (freier Artikel) */
+function guessCat(n){
+  const x=String(n||"").toLowerCase().trim(), cats=catList();
+  if(!x) return "";
+  const pick=c=>cats.includes(c)?c:"";
+  if(/zigarr|cigar|cohiba|montecristo|davidoff|partag|romeo|upmann|zigarillo/.test(x)) return "Zigarren";
+  const ex=V.menu.find(m=>m.name.toLowerCase()===x); if(ex && !isCigarCat(ex.cat)) return ex.cat;
+  const R=[[/sour/,"Sours"],[/tonic|\bgin\b/,"Gin & Tonic"],[/martini|mule|colada|spritz|mojito|caipi|daiquiri|negroni|margarita|cocktail/,"Cocktails"],
+    [/whisk|bourbon|maker|jack|single|malt|lagavulin|glen|scotch/,"Whisky"],[/mezcal|mescal|tequila/,"Tequila & Mezcal"],[/\brum\b|brandy|cognac|\bport/,"Rum · Brandy · Port"],
+    [/kurze|shot|b52|mexikaner|jäger/,"Shooters"],[/bier|pils|kölsch|helles|weizen|weiß|guinness|radler/,"Bier"],[/wein|sekt|prosecco|champagner|schorle/,"Wein & Sekt"],
+    [/kaffee|espr|cappu|latte|\btee\b/,"Kaffee & Tee"],[/wasser|cola|saft|limo|red ?bull|alkoholfrei|fanta|sprite/,"Alkoholfrei"],[/cuba|bull|longdrink|vodka|wodka/,"Longdrinks"]];
+  for(const [re,c] of R) if(re.test(x) && pick(c)) return c;
+  const hit=V.menu.find(m=>m.name.toLowerCase().includes(x) && x.length>=4) || V.menu.find(m=>x.includes(m.name.toLowerCase()) && m.name.length>=4);
+  if(hit && !isCigarCat(hit.cat)) return hit.cat;
+  return pick("Sonstiges")||"Sonstiges";
+}
 function customDialog(){
   const cats=catList();
   modal(`<h2>Freier Artikel</h2><p class="hint">Für Zigarren, Sonderwünsche oder Preise, die nicht auf der Karte stehen.</p>
     <input class="field" id="cn" placeholder="Bezeichnung, z. B. Zigarre Cohiba Siglo II" autocomplete="off">
     <input class="field num" id="cp" style="margin-top:10px" inputmode="decimal" placeholder="Preis in €, z. B. 14,50">
     <span class="lbl">Kategorie</span>
-    ${catPicker("cc", curCat!=="★"&&cats.includes(curCat)?curCat:"Zigarren")}
+    ${catPicker("cc", curCat!=="★"&&cats.includes(curCat)?curCat:"")}
+    <p class="hint" id="cgh" style="margin-top:6px">${curCat!=="★"&&cats.includes(curCat)?"":"Wird beim Tippen des Namens automatisch gewählt – bei Bedarf antippen und ändern."}</p>
     <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px"><input type="checkbox" id="ck" checked style="width:22px;height:22px"> fest in die Karte aufnehmen</label>
     <div class="err" id="ce"></div>
     <div class="row"><button class="btn" id="cx">Abbrechen</button><button class="btn pri" id="ok">Hinzufügen</button></div>`);
   focusLater("#cn",50);
   wireCatPicker("cc");
+  let catTouched=!!$("#cc").value;
+  $$('[data-pick="cc"]').forEach(b=>b.addEventListener("click",()=>{ catTouched=true; $("#cgh").textContent=""; }));
+  $("#cn").addEventListener("input",()=>{ if(catTouched) return; const g=guessCat($("#cn").value);
+    $("#cc").value=g; $$('[data-pick="cc"]').forEach(b=>b.classList.toggle("on",!!g && b.dataset.v===g)); });
   $("#cx").onclick=()=>closeModal();
   $("#ok").onclick=()=>{
     const n=$("#cn").value.trim(), p=parseEur($("#cp").value);
     if(!n){ $("#ce").textContent="Bitte eine Bezeichnung eingeben."; return; }
     if(!(p>=0)){ $("#ce").textContent="Bitte einen gültigen Preis eingeben."; return; }
     closeModal();
-    const cat=$("#cc").value.trim()||"Zigarren";
+    const cat=$("#cc").value.trim()||guessCat(n)||"Sonstiges";
     if($("#ck").checked){
       const id="m-"+uid();
       dispatch({t:"menuSet",item:{id,cat,name:n,price:p,desc:""}});
