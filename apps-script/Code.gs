@@ -87,6 +87,11 @@ function addRegular(s,n){
   if(!n || /^Gast \d+$/.test(n)) return;
   s.regulars=[n].concat(s.regulars.filter(function(r){ return r.toLowerCase()!==String(n).toLowerCase(); })).slice(0,80);
 }
+function debtReopen_(s,m){
+  if(!m || !m.debt) return; var d=findBy(s.debts,m.debt); if(!d || d.status!=="auf Deckel") return;
+  d.paid=r2(Math.max(0,d.paid-(Number(m.price)||0))); d.status="offen"; d.closed=0;
+  d.note=String(d.note||"").replace(/( · )?auf Deckel übernommen: [^·]*$/,"");
+}
 function bumpStat(s,id,d){ if(id.indexOf("x-")===0) return; s.stats[id]=Math.max(0,(s.stats[id]||0)+d); if(!s.stats[id]) delete s.stats[id]; }
 
 /** Wendet eine Aktion auf den Zustand an. Läuft identisch im Browser (sofort) und auf dem Server (verbindlich). */
@@ -98,7 +103,7 @@ function applyOp(s, op){
       s.tabs.push({id:op.tab, area:op.area, name:op.name, opened:op.at, staff:op.staff||"", items:{}, meta:{}});
       addRegular(s,op.name); return;
     case "add":
-      if(!t) return;
+      if(!t || (t.meta[op.item]&&t.meta[op.item].debt)) return;
       var q=(t.items[op.item]||0)+op.d; if(q<0) return;
       if(op.d>0 && !t.meta[op.item]) t.meta[op.item]={name:op.name, price:Number(op.price)||0, cat:op.cat||""};
       if(op.d>0) t.last=op.item;
@@ -109,7 +114,7 @@ function applyOp(s, op){
     case "move": if(t) t.area=op.area; return;
     case "split":
       if(!t || findBy(s.tabs,op.newTab)) return;
-      var nt={id:op.newTab, area:t.area, name:op.name||"Gast", opened:op.at, staff:op.staff||"", items:{}, meta:{}}, moved=0;
+      var nt={id:op.newTab, area:op.area||t.area, name:op.name||"Gast", opened:op.at, staff:op.staff||"", items:{}, meta:{}}, moved=0;
       for(var si in op.sel){
         var sn=Math.min(op.sel[si]||0, t.items[si]||0); if(sn<=0) continue;
         nt.items[si]=sn; nt.meta[si]=t.meta[si]; moved+=sn;
@@ -127,7 +132,7 @@ function applyOp(s, op){
       s.tabs=s.tabs.filter(function(x){ return x!==t; }); return;
     case "drop":
       if(!t) return;
-      for(var k in t.items) bumpStat(s,k,-t.items[k]);
+      for(var k in t.items){ bumpStat(s,k,-t.items[k]); debtReopen_(s,t.meta[k]); }
       s.tabs=s.tabs.filter(function(x){ return x!==t; }); return;
     case "pay":
       if(!t) return;
@@ -135,7 +140,7 @@ function applyOp(s, op){
       for(var it in op.sel){
         var n=Math.min(op.sel[it]||0, t.items[it]||0); if(n<=0) continue;
         var m=t.meta[it]||{name:it,price:0};
-        lines.push({id:it, name:m.name, price:m.price, qty:n, cat:m.cat||""}); sum+=m.price*n;
+        var ln={id:it, name:m.name, price:m.price, qty:n, cat:m.cat||""}; if(m.debt) ln.debt=m.debt; lines.push(ln); sum+=m.price*n;
         if(t.items[it]-n>0) t.items[it]-=n; else { delete t.items[it]; delete t.meta[it]; }
       }
       sum=r2(sum); if(!lines.length) return;
@@ -152,6 +157,17 @@ function applyOp(s, op){
       if(findBy(s.debts,op.pid)) return;
       s.debts.push({id:op.pid, name:op.name, created:op.at, amount:r2(op.amount), paid:0, status:"offen", note:op.note||"", lines:[], staff:op.staff||"", closed:0});
       addRegular(s,op.name); return;
+    case "debtToTab":                                 // offene Schulden als Posten auf einen Deckel übernehmen
+      var dt=findBy(s.debts,op.debt); if(!t || !dt || dt.status!=="offen") return;
+      var rest=r2(dt.amount-dt.paid), did="x-debt-"+dt.id; if(rest<=0 || t.items[did]) return;
+      t.items[did]=1; t.meta[did]={name:"Schulden "+dt.name, price:rest, cat:"Schulden", debt:dt.id};
+      logAdd_(t,{item:did, d:1, staff:op.staff, at:op.at, id:op.id});
+      dt.paid=dt.amount; dt.status="auf Deckel"; dt.closed=op.at;
+      dt.note=(dt.note?dt.note+" · ":"")+"auf Deckel übernommen: "+t.name+" ("+areaName(t.area)+")"+(op.staff?" ("+op.staff+")":""); return;
+    case "debtBack":                                  // Schulden-Posten vom Deckel zurück ins Schuldenbuch
+      var bm=t && t.meta[op.item]; if(!bm || !bm.debt) return;
+      logAdd_(t,{item:op.item, d:-1, staff:op.staff, at:op.at, id:op.id});
+      delete t.items[op.item]; delete t.meta[op.item]; debtReopen_(s,bm); return;
     case "debtSettle":                                // erledigt ohne Kasse (z. B. privat/außerhalb bezahlt)
       var ds=findBy(s.debts,op.debt); if(!ds || ds.status!=="offen") return;
       ds.paid=ds.amount; ds.status="bezahlt"; ds.closed=op.at;
@@ -204,7 +220,7 @@ function applyOp(s, op){
         if(!lid){ for(var k=0;k<s.menu.length;k++) if(s.menu[k].name===l.name){ lid=s.menu[k].id; break; } }
         if(!lid) lid="x-"+slug(l.name);
         tv.items[lid]=(tv.items[lid]||0)+l.qty;
-        if(!tv.meta[lid]) tv.meta[lid]={name:l.name, price:l.price, cat:l.cat||""};
+        if(!tv.meta[lid]){ tv.meta[lid]={name:l.name, price:l.price, cat:l.cat||""}; if(l.debt) tv.meta[lid].debt=l.debt; }
       });
       return;
     case "expense":
@@ -318,7 +334,7 @@ function avatarJson(){
 
 /** Liefert den gemeinsamen Code für den Browser (wird in index.html eingesetzt). */
 function sharedSource(){
-  var fns=[r2,slug,menuSeed,emptyState,areaName,tabTotal,findBy,addRegular,bumpStat,applyOp,logAdd_,fmtE,reportText,isCigarCat,cigarSplit];
+  var fns=[r2,slug,menuSeed,emptyState,areaName,tabTotal,findBy,addRegular,debtReopen_,bumpStat,applyOp,logAdd_,fmtE,reportText,isCigarCat,cigarSplit];
   return "var LOG_MAX="+LOG_MAX+";\nvar AREAS="+JSON.stringify(AREAS)+";\nvar METHODS="+JSON.stringify(METHODS)+";\nvar MENU_CATS="+JSON.stringify(MENU_CATS)+
     ";\nvar DEFAULT_FAVS="+JSON.stringify(DEFAULT_FAVS)+";\n"+fns.map(String).join("\n");
 }

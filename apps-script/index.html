@@ -135,6 +135,18 @@ main{padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-ar
 .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .areas button{padding:16px 8px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-family:var(--serif);font-size:19px;font-weight:700}
 .areas button.cur{border-color:var(--gold);color:var(--gold2)}
+.areas.small{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-bottom:6px}
+.areas.small button{padding:10px 6px;font-size:15px}
+.debthint{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1.5px dashed #a8322a;background:rgba(168,50,42,.08);color:#5a1d18;font-size:15px}
+.debthint small{display:block;font-size:12px;color:#8a4a40;font-weight:400}
+.debthint .pi{flex:none}
+.line.debtline .ln span{color:#8e2a22}
+.step.back{font-size:20px;width:auto;padding:0 14px}
+.tabpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:6px}
+.tabpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left}
+.tabpick button b{font-family:var(--serif);font-size:18px}
+.tabpick button small{font-size:12px;color:var(--muted)}
+.tabpick button.match{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .paylines{margin:8px 0 10px;border-top:1px solid var(--line)}
 .pl{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .pl .nm{font-family:var(--serif);font-size:18px;font-weight:700}
@@ -699,12 +711,14 @@ const IC=(()=>{
     tonic:   `<path d="M14 3.5h4v6c2.4 1.4 3 3 3 5.5v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 11 27V15c0-2.5.6-4.1 3-5.5z" fill="#cdeee8" stroke="${G}" stroke-width="1.2"/><rect x="11.6" y="16" width="8.8" height="6" fill="#20315c"/><rect x="13.6" y="2.4" width="4.8" height="2" rx=".6" fill="#c9a24a"/>`,
     redbull: `<rect x="10.5" y="4.5" width="11" height="23" rx="2" fill="#c8ccd4" stroke="${G}" stroke-width="1.2"/><path d="M10.5 4.5h11v11.5h-11z" fill="#1d3c8f"/><circle cx="16" cy="19.5" r="2.4" fill="#f5c400"/><path d="M12 22.5l2.5-1.5 1.5 1 1.5-1 2.5 1.5" stroke="#d71920" stroke-width="1.3" fill="none"/>`,
     cigar:   `<g transform="rotate(-30 16 16)"><rect x="3" y="13" width="22" height="6" rx="3" fill="#8a5a2b"/><rect x="17" y="12.6" width="3.4" height="6.8" fill="#c9302c"/><rect x="17.6" y="12.6" width="2.2" height="6.8" fill="#e5b94e"/><rect x="24" y="13" width="4" height="6" rx="2" fill="#bdbdbd"/><circle cx="28.2" cy="16" r="1.4" fill="#ff7043"/></g>`,
+    book:    `<rect x="7" y="5" width="18" height="22" rx="2" fill="#a8322a" stroke="${G}" stroke-width="1.2"/><rect x="7" y="5" width="3.5" height="22" fill="#7d231d"/><rect x="13" y="10" width="9" height="5" rx="1" fill="#efe7d4"/><path d="M14.5 12.5h6" stroke="#a8322a" stroke-width="1"/>`,
     misc:    `<path d="M16 5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L16 21.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#d0a857"/>`,
   };
   return S;
 })();
 function iconKey(p){
   const n=((p&&p.name)||"").toLowerCase(), c=((p&&p.cat)||"").toLowerCase(), d=((p&&p.desc)||"").toLowerCase(), all=n+" "+d;
+  if(c==="schulden") return "book";
   if(/zigarr|cigar/.test(c+" "+n)) return "cigar";
   if(/zero/.test(n)) return "colaZero";
   if(/red ?bull/.test(n) && !/vodka|wodka/.test(n)) return "redbull";
@@ -963,19 +977,22 @@ function prodBtn(p,t,fav){
 }
 function renderGrid(){
   const t=T(), g=$("#grid"), q=$("#q").value.trim().toLowerCase();
-  let html="";
+  let html="", customDone=false;
+  const customBtn=`<button class="prod custom" id="btnCustom"><span class="pn">+ Freier Artikel</span><span style="font-size:12px">neuer Artikel, Zigarre, Sonderpreis …</span></button>`;
   if(q){
     const hits=V.menu.filter(p=>(p.name+" "+p.desc+" "+p.cat).toLowerCase().includes(q));
     html=hits.map(p=>prodBtn(p,t)).join("") || `<div class="sectionlbl">Nichts gefunden</div>`;
   } else if(curCat==="★"){
-    if(!gridSnap || gridSnap.tab!==t.id){ const mine=Object.keys(t.items).filter(id=>prod(id)); gridSnap={tab:t.id, mine, favs:favorites().filter(id=>!mine.includes(id))}; }
-    const mine=gridSnap.mine.filter(id=>prod(id)), favs=gridSnap.favs.filter(id=>prod(id));
-    if(mine.length) html+=`<div class="sectionlbl">Nochmal dasselbe</div>`+mine.map(id=>prodBtn(prod(id),t,true)).join("");
+    const again=id=>prod(id) || (id.startsWith("x-") && t.meta[id] && !t.meta[id].debt ? {...t.meta[id],id,cat:t.meta[id].cat||"Freier Artikel"} : null);
+    if(!gridSnap || gridSnap.tab!==t.id){ const mine=Object.keys(t.items).filter(again); gridSnap={tab:t.id, mine, favs:favorites().filter(id=>!mine.includes(id))}; }
+    const mine=gridSnap.mine.filter(again), favs=gridSnap.favs.filter(id=>prod(id));
+    if(mine.length) html+=`<div class="sectionlbl">Nochmal dasselbe</div>`+mine.map(id=>prodBtn(again(id),t,true)).join("")+customBtn;
     html+=`<div class="sectionlbl">Meistverkauft</div>`+favs.map(id=>prodBtn(prod(id),t,true)).join("");
+    if(mine.length) customDone=true;
   } else {
     html=V.menu.filter(p=>p.cat===curCat).map(p=>prodBtn(p,t)).join("");
   }
-  html+=`<button class="prod custom" id="btnCustom"><span class="pn">+ Freier Artikel</span><span style="font-size:12px">Zigarre, Sonderpreis …</span></button>`;
+  if(!customDone) html+=customBtn;
   g.innerHTML=html;
   g.querySelectorAll(".prod[data-id]").forEach(b=>b.onclick=()=>addItem(b.dataset.id,1));
   $("#btnCustom").onclick=customDialog;
@@ -993,9 +1010,16 @@ function renderLines(){
   if(histOpen){ renderHist(t); $("#bTotal").textContent=eur(tabTotal(t)); $("#btnPay").disabled=!ids.length; $("#btnDrop").textContent=ids.length?"Löschen":"Schließen"; return; }
   if(!ids.length) L.innerHTML=`<div class="empty">Noch leer.<br>Links antippen – jeder Tipp ist ein Strich.</div>`;
   else L.innerHTML=ids.map(id=>{ const p=lineItem(t,id), q=t.items[id];
+    if(p.debt) return `<div class="line debtline"><div class="ln">${drinkIcon({name:"",cat:"Schulden"})}<span>${esc(p.name)}</span></div>
+      <div class="ctl"><button class="step back" data-db="${esc(id)}" title="zurück ins Schuldenbuch">↩</button></div>
+      <div class="lt"><span>aus dem Schuldenbuch</span><span class="num"><b>${eur(p.price)}</b></span></div></div>`;
     return `<div class="line"><div class="ln">${drinkIcon({...p,cat:p.cat||(prod(id)||{}).cat})}<span>${esc(p.name)}</span></div>
       <div class="ctl"><button class="step" data-m="${esc(id)}">−</button><span class="qty num">${q}</span><button class="step plus" data-p="${esc(id)}">+</button></div>
       <div class="lt">${tallyHtml(q)}<span class="num">à ${eur(p.price)} = <b>${eur(p.price*q)}</b></span></div></div>`; }).join("");
+  const dh=debtsFor(t.name).filter(d=>!t.items["x-debt-"+d.id]);
+  if(dh.length) L.insertAdjacentHTML("afterbegin",dh.map(d=>`<button class="debthint" data-dt="${d.id}">${drinkIcon({name:"",cat:"Schulden"})}<span><b>${esc(d.name)}</b> hat ${eur(d.amount-d.paid)} Schulden${d.note?` <small>(${esc(d.note)})</small>`:""}<small>Antippen = auf diesen Deckel nehmen</small></span></button>`).join(""));
+  L.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{ const d=V.debts.find(x=>x.id===b.dataset.dt); if(d) debtToTabAsk(d,t); });
+  L.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>debtBackAsk(t,b.dataset.db));
   L.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>addItem(b.dataset.m,-1));
   L.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>addItem(b.dataset.p,1));
   $("#bTotal").textContent=eur(tabTotal(t));
@@ -1123,19 +1147,24 @@ $("#btnDrop").onclick=()=>{ const t=T();
 $("#btnSplit").onclick=()=>splitDialog();
 function splitDialog(){
   const t=T(); if(!t||!Object.keys(t.items).length) return;
-  const sel={}; let name="";
+  const sel={}; let name="", area=t.area;
   const draw=()=>{
     const ids=Object.keys(t.items);
     const sum=Math.round(ids.reduce((s,id)=>s+lineItem(t,id).price*(sel[id]||0),0)*100)/100;
     const n=ids.reduce((s,id)=>s+(sel[id]||0),0);
     modal(`<h2>Aufteilen · ${esc(t.name)}</h2>
       <p class="hint">Getränke für <b>eine Person</b> auswählen, Namen eingeben, „Eigener Deckel“ tippen – dann die nächste Person. Danach zahlt jeder einzeln.</p>
-      <input class="field" id="sn" value="${esc(name)}" placeholder="Name, z. B. Anna (leer = Gast …)" autocomplete="off">
+      <span class="lbl">Name für den neuen Deckel</span>
+      <input class="field" id="sn" value="${esc(name)}" placeholder="z. B. Anna oder „Herr mit Brille“" autocomplete="off" list="splregs">
+      <datalist id="splregs">${V.regulars.slice(0,40).map(r=>`<option value="${esc(r)}">`).join("")}</datalist>
+      <span class="lbl">Platz</span>
+      <div class="areas small">${AREAS.map(a=>`<button data-sa="${a.id}" class="${a.id===area?"cur":""}">${a.id===t.area?"gleicher Platz · ":""}${a.name}</button>`).join("")}</div>
       <div class="paylines">${ids.map(id=>{const p=lineItem(t,id);return `<div class="pl"><div class="nm">${esc(p.name)}<small class="num">${sel[id]||0} von ${t.items[id]} · à ${eur(p.price)}</small></div>
         <div class="pc"><button data-d="${esc(id)}">−</button><button data-u="${esc(id)}">+</button></div><div class="amt num">${eur(p.price*(sel[id]||0))}</div></div>`}).join("")}</div>
       <div class="bigtotal"><span>Für diese Person</span><b class="num">${eur(sum)}</b></div>
       <div class="row"><button class="btn" id="cx">Fertig</button><button class="btn gold" id="ok" ${n?"":"disabled"}>Eigener Deckel (${n})</button></div>`);
     $("#sn").oninput=e=>name=e.target.value;
+    $$("[data-sa]").forEach(b=>b.onclick=()=>{ area=b.dataset.sa; draw(); });
     $$("[data-d]").forEach(b=>b.onclick=()=>{ const id=b.dataset.d; sel[id]=Math.max(0,(sel[id]||0)-1); draw(); });
     $$("[data-u]").forEach(b=>b.onclick=()=>{ const id=b.dataset.u; sel[id]=Math.min(t.items[id],(sel[id]||0)+1); draw(); });
     $("#cx").onclick=()=>closeModal();
@@ -1145,11 +1174,11 @@ function splitDialog(){
       const s={}; ids.forEach(id=>{ if(sel[id]>0) s[id]=sel[id]; });
       const willEmpty=ids.every(id=>(sel[id]||0)>=t.items[id]);
       const nid=uid(), oid=t.id, oname=t.name;
-      dispatch({t:"split",tab:oid,newTab:nid,sel:s,name:nm});
+      dispatch({t:"split",tab:oid,newTab:nid,sel:s,name:nm,area});
       pushAct(`${nm} von ${oname} abgetrennt`, ()=>{ const n2=tabById(nid); if(!n2) return false;
         if(tabById(oid)) dispatch({t:"merge",tab:nid,into:oid}); else dispatch({t:"rename",tab:nid,name:oname}); });
       acts[acts.length-1].short="Aufteilen"; renderUndo();
-      toast(`Eigener Deckel für ${nm} · ${eur(sum)}`);
+      toast(`Eigener Deckel für ${nm}${area!==t.area?" ("+areaName(area)+")":""} · ${eur(sum)}`); name="";
       if(willEmpty){ closeModal(); cur=null; closeTab(); return; }
       splitDialog();
     };
@@ -1310,6 +1339,42 @@ function payDialog(){
    Schuldenbuch
    ========================================================= */
 $("#btnDebts").onclick=()=>debtsDialog();
+/* ---------- Schulden auf einen Deckel übernehmen ---------- */
+const normName=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ph/g,"f").replace(/[^a-z0-9 ]/g,"").replace(/(.)\1+/g,"$1").trim();
+function debtsFor(name){ const n=normName(name); if(!n || /^gast \d+$/.test(n)) return [];
+  return V.debts.filter(d=>d.status==="offen" && d.amount-d.paid>0.004 && normName(d.name)===n); }
+function debtToTab(d,t){
+  const id="x-debt-"+d.id, tid=t.id;
+  dispatch({t:"debtToTab",debt:d.id,tab:tid});
+  pushAct(`Schulden ${d.name} auf Deckel ${t.name}`, ()=>{ const x=tabById(tid); if(!x||!x.items[id]) return false; dispatch({t:"debtBack",tab:tid,item:id}); });
+  acts[acts.length-1].short="Schulden"; renderUndo();
+}
+function debtToTabAsk(d,t){
+  const rest=Math.round((d.amount-d.paid)*100)/100;
+  modal(`<h2>Schulden auf den Deckel?</h2>
+    <p class="hint"><b>${esc(d.name)}</b> · angeschrieben am ${new Date(d.created).toLocaleDateString("de-DE")}${d.note?" · "+esc(d.note):""}</p>
+    <div class="bigtotal"><span>Kommt auf ${esc(t.name)} (${esc(areaName(t.area))})</span><b class="num">${eur(rest)}</b></div>
+    <p class="hint">Im Schuldenbuch steht dann „auf Deckel“. Bezahlt wird beim Kassieren zusammen mit den Getränken – erst dann zählt es in die Kasse.</p>
+    <div class="row"><button class="btn" id="cx">Abbrechen</button><button class="btn gold" id="ok">📒 Auf den Deckel</button></div>`);
+  $("#cx").onclick=()=>closeModal();
+  $("#ok").onclick=()=>{ closeModal(); debtToTab(d,t); if(cur!==t.id) openTab(t.id); else renderTab(); toast(`${eur(rest)} Schulden auf ${t.name}`); };
+}
+function debtBackAsk(t,id){
+  const m=t.meta[id]; if(!m) return;
+  modal(`<h2>Zurück ins Schuldenbuch?</h2><p class="hint">${esc(m.name)} (${eur(m.price)}) wird vom Deckel ${esc(t.name)} genommen und steht wieder offen im Schuldenbuch.</p>
+    <div class="row"><button class="btn" id="cx">Abbrechen</button><button class="btn pri" id="ok">↩ Zurück ins Schuldenbuch</button></div>`);
+  $("#cx").onclick=()=>closeModal();
+  $("#ok").onclick=()=>{ closeModal(); const tid=t.id, did=m.debt;
+    dispatch({t:"debtBack",tab:tid,item:id}); renderTab();
+    pushAct(`${m.name} zurück ins Schuldenbuch`, ()=>{ const d=V.debts.find(x=>x.id===did), x=tabById(tid); if(!d||!x||d.status!=="offen") return false; dispatch({t:"debtToTab",debt:did,tab:tid}); });
+    toast(`${m.name}: wieder im Schuldenbuch`); };
+}
+function tabPicker(d){
+  const n=normName(d.name);
+  const tabs=V.tabs.slice().sort((a,b)=>(normName(b.name)===n)-(normName(a.name)===n) || AREAS.findIndex(x=>x.id===a.area)-AREAS.findIndex(x=>x.id===b.area) || a.name.localeCompare(b.name,"de"));
+  return tabs.length?`<div class="tabpick">${tabs.map(t=>`<button data-tt="${t.id}" class="${normName(t.name)===n?"match":""}"><b>${esc(t.name)}</b><small>${esc(areaName(t.area))} · ${eur(tabTotal(t))}</small></button>`).join("")}</div>`
+    :`<p class="hint">Gerade ist kein Deckel offen.</p>`;
+}
 function debtsDialog(q="",showPaid=false){
   const open=V.debts.filter(d=>d.status==="offen").sort((a,b)=>a.name.localeCompare(b.name,"de"));
   const paid=V.debts.filter(d=>d.status!=="offen").sort((a,b)=>(b.closed||0)-(a.closed||0)).slice(0,20);
@@ -1335,11 +1400,13 @@ function debtsDialog(q="",showPaid=false){
 function debtPayDialog(d){
   const rest=Math.round((d.amount-d.paid)*100)/100; let method="bar";
   const draw=()=>{
-    modal(`<h2>${esc(d.name)} zahlt</h2>
+    modal(`<h2>Schulden · ${esc(d.name)}</h2>
       <p class="hint">Angeschrieben am ${new Date(d.created).toLocaleDateString("de-DE")}${d.staff?" von "+esc(d.staff):""}${d.note?" · "+esc(d.note):""}</p>
       ${d.lines.length?`<div class="list">${d.lines.map(l=>`<div class="li"><span>${l.qty}× ${esc(l.name)}</span><span class="num">${eur(l.price*l.qty)}</span></div>`).join("")}</div>`:""}
       <div class="bigtotal"><span>Offen</span><b class="num">${eur(rest)}</b></div>
-      <span class="lbl">Betrag (auch Teilzahlung möglich)</span>
+      <span class="lbl">📒 Auf einen offenen Deckel übernehmen (Gast ist da)</span>
+      ${tabPicker(d)}
+      <span class="lbl">Oder jetzt direkt bezahlen · Betrag (auch Teilzahlung möglich)</span>
       <input class="field num" id="da" inputmode="decimal" value="${numIn(rest)}">
       <span class="lbl">Zahlart</span>${methodBtns(method,false)}
       <div class="err" id="de"></div>
@@ -1357,10 +1424,18 @@ function debtPayDialog(d){
     $("#dEdit").onclick=()=>debtEditDialog(d);
     $$("[data-me]").forEach(b=>b.onclick=()=>{ const v=$("#da").value; method=b.dataset.me; draw(); $("#da").value=v; });
     $("#cx").onclick=()=>debtsDialog();
+    $$("[data-tt]").forEach(b=>b.onclick=()=>{ const t=V.tabs.find(x=>x.id===b.dataset.tt); if(t) debtToTabAsk(d,t); });
     $("#ok").onclick=()=>{ const a=parseEur($("#da").value);
       if(!(a>0) || a>rest+0.001){ $("#de").textContent=`Bitte einen Betrag zwischen 0,01 € und ${eur(rest)} eingeben.`; return; }
-      dispatch({t:"debtPay",debt:d.id,amount:a,method,pid:uid()});
-      toast(`${d.name}: ${eur(a)} · ${METHODS[method]} ✓`,false); debtsDialog(); };
+      modal(`<h2>Wirklich kassiert?</h2><p class="hint">Nur bestätigen, wenn <b>${esc(d.name)}</b> jetzt wirklich bezahlt hat.</p>
+        <div class="bigtotal"><span>${METHODS[method]}</span><b class="num">${eur(a)}</b></div>
+        <div class="row"><button class="btn" id="cx2">Nein, zurück</button><button class="btn gold" id="ok2">Ja, ${eur(a)} erhalten</button></div>`);
+      $("#cx2").onclick=()=>debtPayDialog(d);
+      $("#ok2").onclick=()=>{ const pid=uid();
+        dispatch({t:"debtPay",debt:d.id,amount:a,method,pid});
+        pushAct(`Zahlung ${d.name} ${eur(a)}`, ()=>{ const p=V.payments.find(x=>x.id===pid); if(!p||p.void) return false; dispatch({t:"payVoid",pay:pid}); });
+        acts[acts.length-1].short="Zahlung"; renderUndo();
+        toast(`${d.name}: ${eur(a)} · ${METHODS[method]} ✓`); debtsDialog(); }; };
   };
   draw();
 }

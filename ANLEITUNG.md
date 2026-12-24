@@ -95,6 +95,20 @@ Ohne diese Datei zeigt die App einfach das 🎤.
 - Auf den Gast-Kacheln steht „zuletzt … Min“.
 - Jedes Getränk hat ein kleines Symbol (kleines/großes Bier, Flasche, Wein, Schorle, Cola rot/Zero schwarz, Shot, Cocktail …). Neue Artikel bekommen automatisch ein passendes Symbol anhand von Name und Kategorie.
 
+## Schulden auf den Deckel nehmen
+Ein Gast mit Schulden ist da? Zwei Wege:
+- **Im Deckel:** Heißt der Deckel wie der Gast (auch „Phillip“ ↔ „Philip“), erscheint oben ein roter Hinweis „Philip hat 40 € Schulden“ → antippen → **„Auf den Deckel“**.
+- **Im Schuldenbuch:** Gast antippen → unter „Auf einen offenen Deckel übernehmen“ den Deckel wählen.
+
+Die Schulden stehen dann als eigene Zeile auf dem Deckel und werden beim Kassieren mit den Getränken bezahlt – erst dann zählen sie in die Kasse. Im Schuldenbuch steht so lange „auf Deckel“. Mit **↩** an der Zeile kommen sie zurück ins Schuldenbuch; auch Deckel löschen bringt sie zurück.
+**„Zahlung buchen“** im Schuldenbuch fragt jetzt nach („Wirklich kassiert?“) und lässt sich mit ↶ rückgängig machen.
+
+## Aufteilen mit Name und Platz
+Beim Aufteilen oben den **Namen** der Person eintragen (Stammgäste werden vorgeschlagen) und darunter den **Platz** wählen – gleicher Tisch oder z. B. Bar. Ohne Namen heißt der neue Deckel „Gast 1“, „Gast 2“ …
+
+## Freier Artikel
+Die Kachel **„+ Freier Artikel“** steht direkt hinter „Nochmal dasselbe“. Freie Artikel des Deckels (z. B. eine Zigarre) erscheinen dort ebenfalls zum Nachbestellen.
+
 ## Rückgängig (letzte Aktion)
 Nach Umsetzen, Zusammenlegen, Aufteilen, Name ändern, Löschen oder einem Strich erscheint unten kurz **„Rückgängig“** – und oben der Knopf **↶** (im Deckel oben rechts, im Raumplan in der Kopfzeile, 15 Minuten lang).
 Antippen zeigt, was zurückgenommen wird → **„↶ Rückgängig machen“**. Mehrmals tippen geht Schritt für Schritt zurück. Gilt nur für Aktionen auf **diesem** Gerät. Zahlungen werden weiterhin über „Kasse → Zahlung → Zurückholen“ storniert.

@@ -143,6 +143,32 @@ assert.strictEqual(fl.learn.jeber["jever-pils"],1);
   E.data=E.data.filter(r=>r[0]!=="PIN Andrej"); ctx.CacheService.getScriptCache().remove("settings");
   assert.ok(api({pin:"0000",ops:[]}).ok, "ohne persönliche PINs gilt die gemeinsame wieder");
 }
+// Schulden auf einen Deckel übernehmen, zurück, kassieren, Storno, Löschen
+{
+  const P={pin:"0000"};
+  let st=api({...P,ops:[op({t:"debtNew",pid:"DB1",name:"Philip",amount:40,note:"Drinks"}),op({t:"open",tab:"TP",area:"t1",name:"Phillip"}),op({t:"add",tab:"TP",item:"jever-pils",d:2,name:"Jever Pils",price:4})]}).state;
+  st=api({...P,ops:[op({t:"debtToTab",debt:"DB1",tab:"TP"})]}).state;
+  let tp=st.tabs.find(t=>t.id==="TP"), db=st.debts.find(d=>d.id==="DB1");
+  assert.strictEqual(tp.items["x-debt-DB1"],1); assert.strictEqual(tp.meta["x-debt-DB1"].price,40); assert.strictEqual(db.status,"auf Deckel");
+  st=api({...P,ops:[op({t:"debtToTab",debt:"DB1",tab:"TP"}),op({t:"add",tab:"TP",item:"x-debt-DB1",d:1})]}).state;
+  assert.strictEqual(st.tabs.find(t=>t.id==="TP").items["x-debt-DB1"],1, "nicht doppelt, kein +1");
+  st=api({...P,since:-1,ops:[]}).state;                         // aus Tabelle neu geladen
+  assert.strictEqual(st.tabs.find(t=>t.id==="TP").meta["x-debt-DB1"].debt,"DB1"); assert.strictEqual(st.debts.find(d=>d.id==="DB1").status,"auf Deckel");
+  st=api({...P,ops:[op({t:"debtBack",tab:"TP",item:"x-debt-DB1"})]}).state;
+  db=st.debts.find(d=>d.id==="DB1"); assert.strictEqual(db.status,"offen"); assert.strictEqual(db.paid,0); assert.strictEqual(db.note,"Drinks");
+  assert.ok(!st.tabs.find(t=>t.id==="TP").items["x-debt-DB1"]);
+  st=api({...P,ops:[op({t:"debtToTab",debt:"DB1",tab:"TP"}),op({t:"pay",tab:"TP",pid:"PP1",method:"bar",sel:{"jever-pils":2,"x-debt-DB1":1}})]}).state;
+  const pp=st.payments.find(p=>p.id==="PP1"); assert.strictEqual(pp.amount,48); assert.ok(!st.tabs.find(t=>t.id==="TP"));
+  st=api({...P,ops:[op({t:"payVoid",pay:"PP1"})]}).state;
+  tp=st.tabs.find(t=>t.name==="Phillip"); assert.strictEqual(tp.meta["x-debt-DB1"].debt,"DB1", "Storno: Schulden-Posten bleibt verknüpft");
+  st=api({...P,ops:[op({t:"drop",tab:tp.id})]}).state;
+  db=st.debts.find(d=>d.id==="DB1"); assert.strictEqual(db.status,"offen", "Deckel gelöscht → Schulden wieder offen"); assert.strictEqual(db.paid,0);
+  // Aufteilen auf anderen Platz
+  st=api({...P,ops:[op({t:"open",tab:"SPL",area:"t1",name:"Großer Tisch"}),op({t:"add",tab:"SPL",item:"jever-pils",d:3,name:"Jever Pils",price:4}),op({t:"split",tab:"SPL",newTab:"SPL2",sel:{"jever-pils":1},name:"Anna",area:"ba"})]}).state;
+  const ts2=st.tabs.find(t=>t.id==="SPL2"); assert.strictEqual(ts2.area,"ba"); assert.strictEqual(ts2.name,"Anna");
+  api({...P,ops:[op({t:"drop",tab:"SPL"}),op({t:"drop",tab:"SPL2"}),op({t:"debtDel",debt:"DB1"})]});
+  console.log("Schulden → Deckel ✓  Aufteilen mit Platz ✓");
+}
 // Einrichten: Einstellungen + Wochen-Trigger
 ctx.einrichten();
 assert.ok(sheets.Einstellungen.data.some(r=>r[0]==="Bericht an" && r[1]==="chef@example.com"));
