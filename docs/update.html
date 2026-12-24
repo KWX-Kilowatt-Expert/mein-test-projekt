@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediger · Update kopieren</title>
+<style>
+body{margin:0;background:#14100d;color:#efe7d4;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:24px;max-width:720px;margin:auto}
+h1{font-family:Georgia,serif;color:#d0a857;margin:0 0 6px}
+.card{background:#231b16;border:1px solid #3a2e25;border-radius:16px;padding:18px;margin:16px 0}
+button{width:100%;font-size:20px;font-weight:700;padding:18px;border-radius:14px;border:0;background:#d0a857;color:#1a130e;margin-top:10px}
+button.ok{background:#3c8d40;color:#fff}
+.info{font-size:14px;color:#b9ab95;margin-top:8px;white-space:pre-wrap}
+ol{padding-left:22px} li{margin:6px 0}
+code{background:#000;padding:1px 6px;border-radius:6px}
+</style></head><body>
+<h1>Update kopieren</h1>
+<p>Für jede Datei: Knopf tippen → im Apps-Script-Editor die Datei öffnen → <b>alles markieren</b> (⌘A) → <b>einfügen</b> (⌘V) → speichern.</p>
+<div class="card"><b>1. Code.gs</b><button id="b1">Code.gs kopieren</button><div class="info" id="i1"></div></div>
+<div class="card"><b>2. index.html</b><button id="b2">index.html kopieren</button><div class="info" id="i2"></div></div>
+<div class="card"><b>3. Bereitstellen</b><ol>
+<li>Bereitstellen → <b>Bereitstellungen verwalten</b></li>
+<li>✏️ (Stift) → Version: <b>Neue Version</b> → Bereitstellen</li>
+<li>App auf dem iPad ganz schließen und neu öffnen</li></ol></div>
+<script>
+const BASE="https://raw.githubusercontent.com/kwx-kilowatt-expert/mein-test-projekt/bar-deckel/apps-script/";
+const cache={};
+async function load(f){ if(!cache[f]){ const r=await fetch(BASE+f+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); cache[f]=await r.text(); } return cache[f]; }
+async function copy(f,btn,info){
+  try{
+    const t=await load(f);
+    try{ await navigator.clipboard.writeText(t); }
+    catch(e){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    const L=t.replace(/\n$/,"").split("\n");
+    btn.textContent="✓ "+f+" kopiert"; btn.className="ok";
+    info.textContent=L.length+" Zeilen · zum Prüfen:\nerste Zeile: "+L[0].slice(0,70)+"\nletzte Zeile: "+L[L.length-1].slice(0,70);
+  }catch(e){ info.textContent="Fehler beim Laden: "+e.message+" – bitte nochmal tippen."; }
+}
+["Code.gs","index.html"].forEach(f=>load(f).catch(()=>{}));
+document.getElementById("b1").onclick=e=>copy("Code.gs",e.target,document.getElementById("i1"));
+document.getElementById("b2").onclick=e=>copy("index.html",e.target,document.getElementById("i2"));
+</script>
+</body></html>
